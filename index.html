@@ -781,7 +781,7 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                             <div class="flex flex-wrap items-center gap-2.5 pt-1">
                                 <span id="hero-privacy-badge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-xs">
                                     <i class="fa-solid fa-shield-halved text-emerald-600"></i>
-                                    <span>Terverifikasi Bidan Desa</span>
+                                    <span id="s1-badge-hero">Terverifikasi Bidan Desa</span>
                                 </span>
                                 <p class="text-xs md:text-sm font-bold text-earth-brown flex items-center gap-1.5">
                                     <i class="fa-solid fa-location-dot text-olive-green"></i>
@@ -829,7 +829,7 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                                     </div>
                                     <div>
                                         <p id="logged-kk-nama" class="text-xs md:text-sm font-extrabold text-emerald-900">Keluarga Bp. Sujatno</p>
-                                        <p id="logged-kk-alamat" class="text-[11px] text-emerald-700 font-medium">Status: Terverifikasi oleh Bidan Desa (Dusun Gonoharjo RT 02 / RW 01)</p>
+                                        <p id="logged-kk-alamat" class="text-[11px] text-emerald-700 font-medium">Sudah masuk (Dusun Gonoharjo RT 02 / RW 01)</p>
                                     </div>
                                 </div>
                                 <button onclick="confirmLogout()" class="px-3 py-1.5 bg-red-600 text-white text-xs font-bold rounded-xl hover:bg-red-700 transition flex items-center space-x-1 shadow-xs">
@@ -914,10 +914,10 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                 <div class="white-card p-5 sm:p-6 md:p-8 space-y-5" id="grafik-kehadiran">
                     <div class="border-b border-olive-green/10 pb-4">
                         <div class="flex flex-wrap items-center gap-2">
-                            <h3 class="font-extrabold text-deep-green text-base sm:text-lg md:text-xl">Grafik Kehadiran Posyandu Keluarga</h3>
+                            <h3 class="font-extrabold text-deep-green text-base sm:text-lg md:text-xl">Grafik Kehadiran Posyandu</h3>
                             <span class="px-2.5 py-0.5 bg-soft-green text-deep-green text-xs font-bold rounded-full border border-olive-green/30">Data Interaktif</span>
                         </div>
-                        <p id="chart-subtitle" class="text-xs text-earth-brown mt-1 font-medium">Silakan login barcode &amp; PIN untuk menampilkan grafik kehadiran keluarga Anda.</p>
+                        <p id="chart-subtitle" class="text-xs text-earth-brown mt-1 font-medium">Pantau tingkat kehadiran warga berdasarkan rentang tanggal, nama Posyandu, dan kelompok sasaran.</p>
                     </div>
                 
                     <div class="bg-base-cream p-3.5 sm:p-4 rounded-2xl border border-olive-green/15 space-y-3">
@@ -927,9 +927,9 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                             <label class="v8-f"><span><i class="fa-regular fa-calendar-check mr-1"></i>Sampai Tanggal</span>
                                 <input type="date" id="filter-sampai" value="2026-10-31" min="2026-05-01" max="2026-10-31" onchange="applyKhFilter('sampai')"></label>
                             <label class="v8-f col-span-2 lg:col-span-1"><span><i class="fa-solid fa-house-medical mr-1"></i>Nama Posyandu</span>
-                                <select id="filter-posyandu" disabled title="Data kehadiran keluarga dihitung gabungan dari seluruh Posyandu"><option value="semua">Semua Posyandu</option></select></label>
+                                <select id="filter-posyandu" onchange="applyKhFilter()"><option value="semua">Semua Posyandu</option></select></label>
                             <label class="v8-f col-span-2 lg:col-span-1"><span><i class="fa-solid fa-users mr-1"></i>Sasaran</span>
-                                <select id="filter-sasaran" disabled title="Data kehadiran keluarga dihitung gabungan seluruh anggota"><option value="semua">Seluruh Anggota Keluarga (Total)</option></select></label>
+                                <select id="filter-sasaran" onchange="applyKhFilter()"><option value="semua">Semua Sasaran (Total)</option><option value="balita">Balita &amp; Baduta</option><option value="remaja">Remaja</option><option value="bumil">Ibu Hamil &amp; Menyusui</option><option value="produktif">Usia Produktif</option><option value="lansia">Lansia &amp; PTM</option></select></label>
                         </div>
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <span class="text-[11px] text-earth-brown font-medium"><i class="fa-solid fa-heart text-olive-green mr-1"></i>Arahkan kursor / sentuh <b>titik grafik</b> untuk melihat angka.</span>
@@ -945,9 +945,9 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                 
                     <div class="w-full h-64 sm:h-72 md:h-80 relative">
                         <canvas id="kehadiranKeluargaChart"></canvas>
-                        <div id="chart-empty" class="hidden absolute inset-0 flex items-center justify-center text-center text-sm font-bold text-earth-brown bg-white/85 rounded-xl p-4">Silakan login Barcode &amp; PIN untuk menampilkan grafik kehadiran keluarga Anda.</div>
+                        <div id="chart-empty" class="hidden absolute inset-0 flex items-center justify-center text-center text-sm font-bold text-earth-brown bg-white/85 rounded-xl p-4">Tidak ada data pada rentang tanggal ini. Silakan ubah tanggal.</div>
                     </div>
-                    <p class="text-center text-xs text-earth-brown font-medium italic">✨ Setiap kehadiran keluarga adalah langkah nyata menciptakan lingkungan sehat bersama.</p>
+                    <p class="text-center text-xs text-earth-brown font-medium italic">✨ Setiap kedatangan warga adalah langkah nyata menciptakan lingkungan sehat bersama.</p>
                 </div>
 
             </section>
@@ -979,7 +979,7 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                                         <h3 class="font-extrabold text-deep-green text-base md:text-lg leading-tight">1. Posyandu Balita</h3>
                                     </div>
                                     <p class="text-xs text-earth-brown leading-relaxed font-medium pt-1">
-                                        Pemantauan rutin tumbuh kembang bayi (0-23 bulan) dan balita (24-59 bulan), imunisasi dasar lengkap, Vitamin A, serta pencegahan stunting.
+                                        Pemantauan rutin tumbuh kembang bayi (0-23 bulan) dan balita (24-60 bulan), imunisasi dasar lengkap, Vitamin A, serta pencegahan stunting.
                                     </p>
                                 </div>
 
@@ -999,7 +999,7 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                                     <h4 class="font-bold text-sm text-white">Panduan Layanan Balita</h4>
                                     <ul class="text-[11px] text-white/90 space-y-1 list-disc pl-4 font-medium leading-relaxed">
                                         <li>Membawa Buku KIA / KMS merah pink ke lokasi Posyandu.</li>
-                                        <li>Kehadiran wajib balita usia 0-59 bulan setiap bulan.</li>
+                                        <li>Kehadiran wajib balita usia 0-60 bulan setiap bulan.</li>
                                         <li>Pemeriksaan berat badan, tinggi/panjang badan, dan lingkar kepala.</li>
                                         <li>Pemberian Vitamin A (Feb & Okt) serta obat cacing berkala.</li>
                                     </ul>
@@ -1255,10 +1255,6 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                                     <p class="text-[11px] text-earth-brown font-medium">Evaluasi 3 indeks sekaligus: BB/U, PB/U atau TB/U, BB/PB atau BB/TB &middot; Permenkes No. 2/2020 & WHO</p>
                                 </div>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="resetDefault()" class="px-3.5 py-2 rounded-xl border border-olive-green/30 bg-white text-earth-brown text-xs font-bold hover:bg-soft-yellow transition inline-flex items-center gap-1.5"><i class="fa-solid fa-rotate-left text-olive-green"></i> Reset</button>
-                                <button type="button" onclick="cetakLaporan('kms')" class="btn-primary px-3.5 py-2 text-xs font-bold inline-flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-print text-sun-yellow"></i> Cetak / Ekspor</button>
-                            </div>
                         </div>
 
                         <div id="kmsMainGrid" class="grid grid-cols-1 gap-6 items-start">
@@ -1370,9 +1366,13 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                                         <p class="text-[11px] text-earth-brown font-medium">Sentuh atau arahkan kursor pada grafik untuk melihat batas −3 SD hingga +3 SD WHO</p>
                                     </div>
                                 </div>
-                                <div class="kc-seg self-start md:self-auto">
+                                <div class="flex flex-wrap items-center gap-2 self-start md:self-auto">
+                                <div class="kc-seg">
                                     <button type="button" id="zoomFocusBtn" onclick="setZoomMode('focus')" class="is-active">Zoom Fokus (±6 Bln / ±10 cm)</button>
                                     <button type="button" id="zoomFullBtn" onclick="setZoomMode('full')">Rentang Penuh (0–60 Bln)</button>
+                                </div>
+                                <button type="button" onclick="resetDefault()" class="px-3.5 py-2 rounded-xl border border-olive-green/30 bg-white text-earth-brown text-xs font-bold hover:bg-soft-yellow transition inline-flex items-center gap-1.5"><i class="fa-solid fa-rotate-left text-olive-green"></i> Reset</button>
+                                <button type="button" onclick="cetakLaporan('kms')" class="btn-primary px-3.5 py-2 text-xs font-bold inline-flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-print text-sun-yellow"></i> Cetak / Ekspor</button>
                                 </div>
                             </div>
 
@@ -1497,7 +1497,7 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                                     </span>
                                     <div class="flex items-center gap-2"><span id="bmi-badge-status" class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300">
                                         Normal
-                                    </span><button type="button" onclick="cetakLaporan('bmi')" class="btn-primary px-2.5 py-1 text-[10px] font-bold inline-flex items-center gap-1"><i class="fa-solid fa-print text-sun-yellow"></i> Cetak / Ekspor</button></div>
+                                    </span><button type="button" onclick="resetBmi()" class="px-2.5 py-1 rounded-xl border border-olive-green/30 bg-white text-earth-brown text-[10px] font-bold hover:bg-soft-yellow transition inline-flex items-center gap-1"><i class="fa-solid fa-rotate-left text-olive-green"></i> Reset</button><button type="button" onclick="cetakLaporan('bmi')" class="btn-primary px-2.5 py-1 text-[10px] font-bold inline-flex items-center gap-1"><i class="fa-solid fa-print text-sun-yellow"></i> Cetak / Ekspor</button></div>
                                 </div>
 
                                 <div class="grid grid-cols-2 gap-3 text-center">
@@ -1592,12 +1592,12 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                                 </div>
                                 <div class="min-w-0 space-y-2.5">
                                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-400/20 ring-1 ring-emerald-300/50 text-emerald-100">
-                                        <i class="fa-solid fa-shield-halved"></i> Terverifikasi Bidan Desa &amp; Sistem ILP
+                                        <i class="fa-solid fa-shield-halved"></i> <span id="s1-badge-profil">Terverifikasi Bidan Desa &amp; Sistem ILP</span>
                                     </span>
                                     <h2 id="profil-kk-nama" class="text-2xl md:text-3xl font-black leading-tight">Keluarga Bp. Sujatno</h2>
                                     <p id="profil-kk-alamat" class="text-xs md:text-sm text-white/85 font-semibold flex items-start gap-2 leading-relaxed">
                                         <i class="fa-solid fa-location-dot text-sun-yellow mt-0.5"></i>
-                                        <span>Alamat terkonfirmasi: RT 02 / RW 01 Dusun Gonoharjo, Desa Gonoharjo</span>
+                                        <span>Alamat: RT 02 / RW 01 Dusun Gonoharjo, Desa Gonoharjo</span>
                                     </p>
                                     <div class="flex flex-wrap gap-2 pt-0.5">
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/15 text-[11px] font-bold"><i class="fa-solid fa-users text-sun-yellow"></i> <span id="profil-jml-anggota">0 anggota</span></span>
@@ -1864,7 +1864,7 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
 
                     <div>
                         <div class="flex items-center justify-between mb-1">
-                            <label class="text-xs font-bold text-deep-green">PIN / Password Sasaran (min. 6 karakter):</label>
+                            <label id="lbl-pin" class="text-xs font-bold text-deep-green">PIN / Password Sasaran (min. 6 karakter):</label>
                             <span class="text-[10px] text-earth-brown font-bold">*Wajib Diisi</span>
                         </div>
                         <div class="relative">
@@ -1881,6 +1881,7 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                     </div>
 
                     <button onclick="prosesManualLogin()" class="btn-brown w-full py-2.5 text-xs font-bold shadow-xs">Proses Verifikasi Data & PIN</button>
+                    <p class="text-center"><button type="button" id="gps-link" class="hidden underline text-[10px] font-bold text-earth-brown" onclick="GPServer.dialog()">Alamat server</button></p>
                 </div>
             </div>
         </div>
@@ -2475,7 +2476,8 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                 }
             }
 
-            function prosesManualLogin() {
+            let sedangMasuk = false;
+            async function prosesManualLogin() {
                 if (Date.now() < loginKunci) { alert(`🔒 Login dikunci sementara. Coba lagi dalam ${Math.ceil((loginKunci - Date.now()) / 1000)} detik.`); return; }
                 const barcodeVal = document.getElementById('input-barcode-manual').value.trim();
                 const pinVal = document.getElementById('input-pin-manual').value.trim();
@@ -2486,6 +2488,20 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                 }
                 if(!pinVal) {
                     alert('🔑 Silakan masukkan PIN / Password 6 Digit!');
+                    return;
+                }
+
+                if (window.GPServer && GPServer.aktif()) {
+                    if (sedangMasuk) return; sedangMasuk = true;
+                    const tb = document.querySelector('[onclick="prosesManualLogin()"]'), lama = tb ? tb.innerHTML : '';
+                    if (tb) { tb.disabled = true; tb.innerHTML = 'Memeriksa ke server…'; }
+                    let r;
+                    try { r = await GPServer.masukKeluarga(barcodeVal, pinVal); }
+                    finally { sedangMasuk = false; if (tb) { tb.disabled = false; tb.innerHTML = lama; } }
+                    if (!r.ok) { alert('❌ ' + r.pesan); return; }
+                    if (!getKeluarga(r.kk)) { alert('⚠️ Data keluarga belum berhasil dimuat. Periksa internet lalu coba masuk lagi.'); GPServer.keluar({ hapusData: true }); return; }
+                    document.getElementById('input-pin-manual').value = '';
+                    simulasiLoginSuccess(r.kk);
                     return;
                 }
 
@@ -2521,10 +2537,10 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                 document.getElementById('hero-salam').innerText = "Selamat Datang Kembali,";
                 document.getElementById('hero-main-title').innerText = "Keluarga Bp. " + familyData.kepalaKeluarga;
                 document.getElementById('logged-kk-nama').innerText = "Keluarga Bp. " + familyData.kepalaKeluarga;
-                document.getElementById('logged-kk-alamat').innerText = `Status: Terverifikasi (Dusun ${familyData.dusun} RT ${familyData.rt} / RW ${familyData.rw})`;
+                document.getElementById('logged-kk-alamat').innerText = `Sudah masuk (Dusun ${familyData.dusun} RT ${familyData.rt} / RW ${familyData.rw})`;
                 document.getElementById('hero-privacy-badge').classList.remove('hidden');
 
-                document.getElementById('sticky-status-title').innerText = "Terverifikasi: " + familyData.kepalaKeluarga;
+                document.getElementById('sticky-status-title').innerText = "Masuk: " + familyData.kepalaKeluarga;
                 document.getElementById('sticky-status-sub').innerText = `Dusun ${familyData.dusun} RT ${familyData.rt}/RW ${familyData.rw}`;
                 document.getElementById('sticky-status-icon').className = "w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold flex-shrink-0";
                 document.getElementById('sticky-status-icon').innerHTML = '<i class="fa-solid fa-user-check"></i>';
@@ -2535,7 +2551,7 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                 document.getElementById('profil-locked-view').classList.add('hidden');
                 document.getElementById('profil-unlocked-view').classList.remove('hidden');
                 document.getElementById('profil-kk-nama').innerText = "Keluarga Bp. " + familyData.kepalaKeluarga;
-                                document.getElementById('profil-kk-alamat').innerHTML = `<i class="fa-solid fa-location-dot text-sun-yellow mt-0.5"></i><span>Alamat terkonfirmasi: RT ${familyData.rt} / RW ${familyData.rw} Dusun ${familyData.dusun}, Desa Gonoharjo</span>`;
+                                document.getElementById('profil-kk-alamat').innerHTML = `<i class="fa-solid fa-location-dot text-sun-yellow mt-0.5"></i><span>Alamat: RT ${familyData.rt} / RW ${familyData.rw} Dusun ${familyData.dusun}, Desa Gonoharjo</span>`;
 
 
                 renderFamilyCards(familyData);
@@ -2546,6 +2562,53 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
             const LABEL_METRIK = { tensi:"Tensi", gulaDarah:"Gula Darah", bb:"Berat", tb:"Tinggi", imt:"IMT", kolesterol:"Kolesterol", asamUrat:"Asam Urat" };
             function labelMetrik(k) { return LABEL_METRIK[k] || k; }
 
+            /* ===== S1: tampilan hasil baku (spesifikasi 2.3) ===== */
+            Object.assign(LABEL_METRIK, { hb:"Hb", kmsPita:"Pita KMS", vitA:"Vitamin A", gula:"Gula Darah" });
+            const NAMA_LAMA = { gulaDarah:'gula', gds:'gula', pb:'tb', lk:'lingkarKepala', kol:'kolesterol', au:'asamUrat', lila:'lingkarLengan', kms:'statusGizi' };
+            const STATUS_GIZI = { N:'N (Naik)', T:'T (Turun)', '2T':'2T (Tetap / tidak naik)', O:'O (Tidak menimbang bulan lalu)', B:'B (Baru pertama datang)' };
+            function umurBulan(txt) {
+                const t = String(txt || '').toLowerCase(), th = /(\d+)\s*(tahun|th)/.exec(t), bl = /(\d+)\s*(bulan|bln)/.exec(t);
+                return (th || bl) ? (th ? +th[1] * 12 : 0) + (bl ? +bl[1] : 0) : null;
+            }
+            function isBalita(m) { return /balita/i.test(m.kategori || ''); }
+            function hasilBaku(m) {
+                const src = {}; Object.entries(m.hasilDetail || {}).forEach(([k, v]) => { src[NAMA_LAMA[k] || k] = v; });
+                const bln = umurBulan(m.usiaDetail), pb = bln !== null && bln < 24, bal = isBalita(m);
+                const U = { bb:'kg', tb:'cm', lingkarLengan:'cm', lingkarKepala:'cm', lingkarPerut:'cm', tensi:'mmHg', gula:'mg/dL', kolesterol:'mg/dL', asamUrat:'mg/dL' };
+                const skema = bal
+                    ? [['Pengukuran', [['bb','Berat Badan'], ['tb', pb ? 'Panjang Badan (PB)' : 'Tinggi Badan (TB)'], ['lingkarLengan','Lingkar Lengan'], ['lingkarKepala','Lingkar Kepala']]],
+                       ['Indeks Gizi (Z-Score)', [['bbUmur','BB/U'], ['tbUmur', pb ? 'PB/U' : 'TB/U'], ['bbTb', pb ? 'BB/PB' : 'BB/TB'], ['statusGizi','Status Gizi (pita KMS)']]]]
+                    : [['Pengukuran', [['bb','Berat Badan'], ['tb','Tinggi Badan'], ['lingkarPerut','Lingkar Perut'], ['lingkarLengan','Lingkar Lengan'], ['tensi','Tensi'], ['gula','Gula Darah'], ['kolesterol','Kolesterol'], ['asamUrat','Asam Urat']]]];
+                const fmt = (k, v) => {
+                    if (v === undefined || v === null || String(v).trim() === '' || String(v).trim() === '-') return '-';
+                    v = String(v).trim();
+                    if (k === 'statusGizi') return STATUS_GIZI[v.toUpperCase()] || escHtml(v);
+                    return escHtml((U[k] && !/[a-zA-Z]/.test(v)) ? v + ' ' + U[k] : v);
+                };
+                const dipakai = new Set(), grup = skema.map(([judul, f]) => ({ judul, item: f.map(([k, lb]) => { dipakai.add(k); return { k, label: lb, v: fmt(k, src[k]) }; }) }));
+                const tambahan = Object.keys(src).filter(k => !dipakai.has(k) && k !== 'namaOrtu').map(k => ({ k, label: escHtml(labelMetrik(k)), v: fmt(k, src[k]) }));
+                return { bal, grup, tambahan, namaOrtu: escHtml(m.namaOrtu || src.namaOrtu || '-') };
+            }
+            function tilesBaku(m, t) {
+                const h = hasilBaku(m), all = h.grup.flatMap(g => g.item), pick = h.bal ? ['bb','tb','statusGizi'] : ['bb','tb','tensi'];
+                return pick.map(k => all.find(x => x.k === k)).filter(Boolean).map(x => `
+                        <div class="rounded-xl ${t.tile} px-2 py-2 text-center min-w-0">
+                            <span class="block text-[10px] font-bold opacity-80 truncate">${x.label.replace(/ \(.*\)/, '')}</span>
+                            <span class="block text-[11px] font-black leading-tight break-words">${x.k === 'statusGizi' ? x.v.split(' (')[0] : x.v}</span>
+                        </div>`).join('');
+            }
+            function modalHasilHtml(m) {
+                const h = hasilBaku(m), kotak = x => `
+                        <div class="p-2.5 rounded-xl bg-white border border-olive-green/20 text-center">
+                            <span class="block text-[10px] text-earth-brown font-bold">${x.label}</span>
+                            <span class="text-xs font-black ${x.v === '-' ? 'text-earth-brown/50' : 'text-deep-green'}">${x.v}</span>
+                        </div>`;
+                const blok = (j, arr) => `<div class="space-y-1.5"><p class="font-extrabold text-xs text-deep-green">${j}:</p><div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${arr.map(kotak).join('')}</div></div>`;
+                return (h.bal ? `<div class="p-2.5 rounded-xl bg-white border border-olive-green/20 text-xs"><span class="font-bold text-earth-brown">Nama Orang Tua: </span><span class="font-black text-deep-green">${h.namaOrtu}</span></div>` : '')
+                    + h.grup.map(g => blok(g.judul, g.item)).join('')
+                    + (h.tambahan.length ? blok('Data Tambahan', h.tambahan) : '');
+            }
+
             const TEMA_KATEGORI = {
                 balita:   { icon:"fa-baby", grad:"from-rose-400 to-pink-600", ring:"border-pink-200", iconText:"text-pink-600", tile:"bg-pink-50 text-pink-800", noteBg:"bg-pink-50", noteBorder:"border-pink-400", btn:"bg-pink-600 hover:bg-pink-700" },
                 remaja:   { icon:"fa-user-graduate", grad:"from-sky-400 to-blue-600", ring:"border-sky-200", iconText:"text-sky-600", tile:"bg-sky-50 text-sky-800", noteBg:"bg-sky-50", noteBorder:"border-sky-400", btn:"bg-sky-600 hover:bg-sky-700" },
@@ -2553,6 +2616,12 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                 lansia:   { icon:"fa-person-cane", grad:"from-amber-400 to-orange-600", ring:"border-amber-200", iconText:"text-amber-600", tile:"bg-amber-50 text-amber-800", noteBg:"bg-amber-50", noteBorder:"border-amber-500", btn:"bg-amber-600 hover:bg-amber-700" },
                 ibu:      { icon:"fa-person-pregnant", grad:"from-fuchsia-500 to-purple-700", ring:"border-fuchsia-200", iconText:"text-fuchsia-600", tile:"bg-fuchsia-50 text-fuchsia-800", noteBg:"bg-fuchsia-50", noteBorder:"border-fuchsia-500", btn:"bg-fuchsia-600 hover:bg-fuchsia-700" }
             };
+
+            // data nyata membawa statusLabel (persetujuan Admin; null = belum ada pemeriksaan); data contoh memakai menungguKonfirmasi
+            function labelHasil(m) {
+                if (m.statusLabel !== undefined) return m.statusLabel;
+                return m.menungguKonfirmasi ? { ok: false, teks: 'Menunggu Konfirmasi' } : { ok: true, teks: 'Terkonfirmasi' };
+            }
 
             function renderFamilyCards(familyData) {
                 const container = document.getElementById('family-cards-container');
@@ -2567,11 +2636,8 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                     else if (kat.includes("remaja")) t = TEMA_KATEGORI.remaja;
                     else if (kat.includes("lansia")) t = TEMA_KATEGORI.lansia;
                     else t = { ...TEMA_KATEGORI.produktif, icon: /ayah|bapak|suami|kepala/.test(kat) ? "fa-person" : /ibu|istri/.test(kat) ? "fa-person-dress" : "fa-briefcase" };
-                    const tiles = Object.entries(member.hasilDetail || {}).slice(0, 3).map(([k, v]) => `
-                        <div class="rounded-xl ${t.tile} px-2 py-2 text-center min-w-0">
-                            <span class="block text-[10px] font-bold opacity-80 truncate">${labelMetrik(k)}</span>
-                            <span class="block text-[11px] font-black leading-tight break-words">${String(v).split(" (")[0]}</span>
-                        </div>`).join("");
+                    const tiles = tilesBaku(member, t);
+                    const lb = labelHasil(member);
 
                     container.insertAdjacentHTML('beforeend', `
                         <article class="fam-card rounded-3xl overflow-hidden bg-white border-2 ${t.ring} shadow-md flex flex-col">
@@ -2580,23 +2646,24 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                                 <div class="relative flex items-center gap-3">
                                     <div class="w-14 h-14 shrink-0 rounded-2xl bg-white ${t.iconText} flex items-center justify-center text-2xl shadow-md"><i class="fa-solid ${t.icon}"></i></div>
                                     <div class="min-w-0">
-                                        <h4 class="font-black text-base leading-tight break-words">${member.nama}</h4>
-                                        <p class="text-[11px] font-semibold text-white/90">${member.peran}</p>
+                                        <h4 class="font-black text-base leading-tight break-words">${escHtml(member.nama)}</h4>
+                                        <p class="text-[11px] font-semibold text-white/90">${escHtml(member.peran)}</p>
                                     </div>
                                 </div>
                                 <div class="relative mt-3 flex flex-wrap gap-1.5">
-                                    <span class="px-2.5 py-0.5 rounded-full bg-white/25 text-[11px] font-extrabold">${member.kategori}</span>
-                                    <span class="px-2.5 py-0.5 rounded-full bg-white/25 text-[11px] font-extrabold">${member.usiaDetail}</span>
-                                    <span class="px-2.5 py-0.5 rounded-full bg-white text-emerald-700 text-[11px] font-extrabold"><i class="fa-solid fa-circle-check"></i> Terkonfirmasi</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-white/25 text-[11px] font-extrabold">${escHtml(member.kategori)}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-white/25 text-[11px] font-extrabold">${escHtml(member.usiaDetail)}</span>
+                                    ${!lb ? '' : !lb.ok ? `<span class="px-2.5 py-0.5 rounded-full ${lb.tolak ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'} text-[11px] font-extrabold"${lb.hint ? ` title="${escHtml(lb.hint)}"` : ''}><i class="fa-solid ${lb.tolak ? 'fa-circle-exclamation' : 'fa-hourglass-half'}"></i> ${lb.teks}</span>` : '<span class="px-2.5 py-0.5 rounded-full bg-white text-emerald-700 text-[11px] font-extrabold"><i class="fa-solid fa-circle-check"></i> Terkonfirmasi</span>'}
                                 </div>
                             </div>
                             <div class="p-4 flex-1 flex flex-col gap-3">
                                 <div class="grid grid-cols-3 gap-2">${tiles}</div>
                                 <div class="rounded-2xl ${t.noteBg} border-l-4 ${t.noteBorder} p-3 text-xs space-y-1">
                                     <p class="font-extrabold text-deep-green"><i class="fa-solid fa-user-nurse mr-1"></i>Catatan Bidan</p>
-                                    <p class="text-earth-brown font-medium leading-relaxed">${member.keteranganBidan}</p>
+                                    <p class="text-earth-brown font-medium leading-relaxed">${escHtml(member.keteranganBidan)}</p>
                                 </div>
-                                <p class="text-[11px] text-earth-brown font-semibold mt-auto"><i class="fa-regular fa-calendar mr-1"></i>Pemeriksaan terakhir: ${member.tglTerakhir}</p>
+                                ${lb && lb.hint ? `<p class="rounded-xl ${lb.tolak ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-amber-50 border-amber-200 text-amber-900'} border text-[11px] font-semibold p-2.5 leading-relaxed"><i class="fa-solid fa-circle-info mr-1"></i>${escHtml(lb.hint)}</p>` : ''}
+                                <p class="text-[11px] text-earth-brown font-semibold mt-auto"><i class="fa-regular fa-calendar mr-1"></i>Pemeriksaan terakhir: ${escHtml(member.tglTerakhir)}</p>
                                 <button onclick="openModalDetailAnggota('${member.id}')" class="w-full ${t.btn} text-white py-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm active:scale-[.98] transition focus:outline-none focus-visible:ring-4 focus-visible:ring-sun-yellow/60">
                                     <i class="fa-solid fa-notes-medical"></i><span>Lihat Detail Rekam Kesehatan</span>
                                 </button>
@@ -2609,7 +2676,7 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                 const nama = ["Mei","Juni","Juli","Agustus","September","Oktober"];
                 const data = familyData.kehadiranData || [];
                 const n = Math.min(3, data.length);
-                const vals = data.slice(-n), labels = nama.slice(nama.length - n);
+                const vals = data.slice(-n), labels = familyData.kehadiranLabel ? familyData.kehadiranLabel.slice(-n) : nama.slice(nama.length - n);
                 let hadir = 0;
                 document.getElementById('kehadiran-3bulan').innerHTML = vals.map((v, i) => {
                     if (v >= 100) hadir++;
@@ -2617,7 +2684,7 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                     return `<div class="rounded-2xl border border-${c[0]}-200 bg-${c[0]}-50/50 p-3.5 flex items-center gap-3 min-[460px]:flex-col min-[460px]:text-center">
                         <div class="w-10 h-10 shrink-0 rounded-full bg-${c[0]}-500 text-white flex items-center justify-center shadow-sm"><i class="fa-solid ${c[1]}"></i></div>
                         <div class="flex-1 w-full">
-                            <p class="font-extrabold text-sm text-deep-green">${labels[i]} 2026</p>
+                            <p class="font-extrabold text-sm text-deep-green">${familyData.kehadiranLabel ? labels[i] : labels[i] + ' 2026'}</p>
                             <p class="text-[11px] font-bold text-${c[0]}-700">${c[2]} ${v}%</p>
                             <div class="mt-1.5 h-1.5 rounded-full bg-${c[0]}-100 overflow-hidden"><div class="h-full rounded-full bg-${c[0]}-500" style="width:${v}%"></div></div>
                         </div></div>`;
@@ -2635,6 +2702,10 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                 ['pw-lama','pw-baru','pw-konfirm'].forEach(id => { const el = document.getElementById(id); el.value = ""; el.type = "password"; });
                 document.getElementById('pw-msg').classList.add('hidden');
                 cekKekuatanPw("");
+                if (window.GPServer && GPServer.aktif()) {
+                    ['pw-lama','pw-baru','pw-konfirm'].forEach(id => { const el = document.getElementById(id); el.maxLength = 6; el.inputMode = 'numeric'; });
+                    const sp = document.querySelector('label[for="pw-baru"] span'); if (sp) sp.textContent = '(6 angka)';
+                }
                 document.getElementById('modal-password').classList.remove('hidden');
                 setTimeout(() => document.getElementById('pw-lama').focus(), 50);
             }
@@ -2672,9 +2743,21 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                 } catch (e) { return false; }
             }
             async function simpanPasswordBaru() {
-                const fam = mockFamilyDatabase[currentKKNumber];
+                const fam = getKeluarga(currentKKNumber);
                 const lama = document.getElementById('pw-lama').value, baru = document.getElementById('pw-baru').value, konf = document.getElementById('pw-konfirm').value;
                 if (!fam) return setPwMsg("Sesi login tidak ditemukan. Silakan login ulang.", false);
+                if (window.GPServer && GPServer.aktif()) {
+                    if (!/^\d{6}$/.test(lama)) return setPwMsg("PIN saat ini terdiri dari 6 angka.", false);
+                    if (!/^\d{6}$/.test(baru)) return setPwMsg("PIN baru harus 6 angka.", false);
+                    if (baru === lama) return setPwMsg("PIN baru harus berbeda dari PIN saat ini.", false);
+                    if (baru !== konf) return setPwMsg("Ulangi PIN baru dengan isian yang sama.", false);
+                    const b2 = document.getElementById('pw-simpan'); b2.disabled = true; b2.classList.add('opacity-60');
+                    const r = await GPServer.pinGanti(lama, baru);
+                    b2.disabled = false; b2.classList.remove('opacity-60');
+                    setPwMsg(r.ok ? "PIN berhasil diubah. Gunakan PIN baru saat masuk berikutnya." : r.pesan, r.ok);
+                    if (r.ok) setTimeout(closeModalPassword, 2400);
+                    return;
+                }
                 if (lama !== fam.pin) return setPwMsg("Password saat ini salah.", false);
                 if (baru.length < 6 || baru.length > 20) return setPwMsg("Password baru harus 6 sampai 20 karakter.", false);
                 if (baru === lama) return setPwMsg("Password baru harus berbeda dari password saat ini.", false);
@@ -2682,7 +2765,7 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
 
                 const btn = document.getElementById('pw-simpan');
                 btn.disabled = true; btn.classList.add('opacity-60');
-                fam.pin = baru;
+                fam.pin = baru; if (window.s1SimpanPin) s1SimpanPin(currentKKNumber, baru);
                 const tersimpan = await kirimPasswordKeSheet(currentKKNumber, baru);
                 setPwMsg(tersimpan ? "Password berhasil diubah dan dikirim ke Google Sheet. Gunakan password baru saat login berikutnya." : "Password berhasil diubah untuk sesi ini. Hubungkan Google Sheet agar tersimpan permanen.", true);
                 btn.disabled = false; btn.classList.remove('opacity-60');
@@ -2690,41 +2773,39 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
             }
 
             function openModalDetailAnggota(memberId) {
-                const familyData = mockFamilyDatabase[currentKKNumber] || mockFamilyDatabase["GP-0001"];
+                const familyData = getKeluarga(currentKKNumber);
+                if (!familyData) return;
                 const member = familyData.anggota.find(m => m.id === memberId);
                 if (!member) return;
 
                 document.getElementById('detail-anggota-nama').innerText = "Rekam Medis: " + member.nama;
-                
-                let metricsHtml = "";
-                for (const [key, value] of Object.entries(member.hasilDetail)) {
-                    metricsHtml += `
-                        <div class="p-2.5 rounded-xl bg-white border border-olive-green/20 text-center">
-                            <span class="block text-[10px] text-earth-brown font-bold">${labelMetrik(key)}</span>
-                            <span class="text-xs font-black text-deep-green">${value}</span>
-                        </div>
-                    `;
+                const lb = labelHasil(member), badge = document.getElementById('detail-konfirmasi-badge');
+                badge.classList.toggle('hidden', !lb);
+                if (lb) {
+                    badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold flex items-center gap-1 border ' + (lb.ok ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : lb.tolak ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-amber-100 text-amber-800 border-amber-300');
+                    badge.innerHTML = `<i class="fa-solid ${lb.ok ? 'fa-circle-check' : lb.tolak ? 'fa-circle-exclamation' : 'fa-hourglass-half'}"></i> ${lb.teks}`;
                 }
+                
+                const metricsHtml = modalHasilHtml(member);
 
                 const detailContent = `
                     <div class="p-3.5 rounded-xl bg-soft-green/40 border border-olive-green/20 space-y-1">
-                        <p class="font-extrabold text-xs text-deep-green">${member.nama} (${member.peran})</p>
-                        <p class="text-[11px] text-earth-brown font-medium">Kategori: ${member.kategori} | Usia: ${member.usiaDetail}</p>
-                        <p class="text-[11px] text-earth-brown font-medium">Tanggal Pemeriksaan Terakhir: ${member.tglTerakhir}</p>
+                        <p class="font-extrabold text-xs text-deep-green">${escHtml(member.nama)} (${escHtml(member.peran)})</p>
+                        <p class="text-[11px] text-earth-brown font-medium">Kategori: ${escHtml(member.kategori)} | Usia: ${escHtml(member.usiaDetail)}</p>
+                        <p class="text-[11px] text-earth-brown font-medium">Tanggal Pemeriksaan Terakhir: ${escHtml(member.tglTerakhir)}</p>
                     </div>
+                    ${lb && lb.hint ? `<p class="rounded-xl ${lb.tolak ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-amber-50 border-amber-200 text-amber-900'} border text-[11px] font-semibold p-2.5 leading-relaxed"><i class="fa-solid fa-circle-info mr-1"></i>${escHtml(lb.hint)}</p>` : ''}
 
-                    <div class="space-y-1.5">
+                    <div class="space-y-3">
                         <p class="font-extrabold text-xs text-deep-green">Rincian Pengukuran Posyandu:</p>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                            ${metricsHtml}
-                        </div>
+                        ${metricsHtml}
                     </div>
 
                     <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs space-y-1">
                         <p class="font-extrabold text-amber-900 flex items-center gap-1">
                             <i class="fa-solid fa-user-nurse text-amber-700"></i> Catatan & Rekomendasi Bidan Desa:
                         </p>
-                        <p class="text-amber-900 font-medium leading-relaxed">${member.keteranganBidan}</p>
+                        <p class="text-amber-900 font-medium leading-relaxed">${escHtml(member.keteranganBidan)}</p>
                     </div>
                 `;
 
@@ -2746,6 +2827,7 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
 
             function executeLogout() {
                 closeLogoutModal();
+                if (window.GPServer && GPServer.aktif()) GPServer.keluar({ hapusData: true });
                 isUserLoggedIn = false;
                 currentKKNumber = "";
 
@@ -2767,9 +2849,7 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
 
                 document.getElementById('profil-locked-view').classList.remove('hidden');
                 document.getElementById('profil-unlocked-view').classList.add('hidden');
-                khLoaded = false; khData = []; applyKhFilter();
-                document.getElementById('chart-subtitle').innerText = "Silakan login barcode & PIN untuk menampilkan grafik kehadiran keluarga Anda.";
-
+                
                 switchTab('beranda');
             }
 
@@ -2786,49 +2866,31 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                             tooltip: { backgroundColor: '#1E4620', titleFont: { size: 13, weight: 'bold' }, bodyFont: { size: 13 }, padding: 10, displayColors: false,
                                 callbacks: { label: c => `Kehadiran: ${c.raw}%` } }
                         },
-                        scales: { y: { min: 0, max: 100, grid: { color: 'rgba(124, 146, 70, 0.15)' }, ticks: { stepSize: 20, callback: v => v + '%' } }, x: { grid: { display: false } } }
+                        scales: { y: { min: 0, beginAtZero: true, grid: { color: 'rgba(124, 146, 70, 0.15)' }, ticks: { callback: v => v + '%' } }, x: { grid: { display: false } } }
                     }
                 });
-                applyKhFilter();
+                khIsiPosyandu(); applyKhFilter();
             }
-            const KH_BULAN = [['2026-05','Mei'],['2026-06','Jun'],['2026-07','Jul'],['2026-08','Agu'],['2026-09','Sep'],['2026-10','Okt']];
-            let khData = [], khLoaded = false;
-            function applyKhFilter(src) {
-                const $ = id => document.getElementById(id);
-                if (!$('filter-dari')) return;
-                let dari = $('filter-dari').value, sampai = $('filter-sampai').value;
-                if (dari && sampai && dari > sampai) { if (src === 'dari') sampai = dari; else dari = sampai; $('filter-dari').value = dari; $('filter-sampai').value = sampai; }
-                const rows = !khLoaded ? [] : KH_BULAN.map((b, i) => {
-                    const [y, m] = b[0].split('-').map(Number);
-                    const awal = b[0] + '-01', akhir = b[0] + '-' + String(new Date(y, m, 0).getDate()).padStart(2, '0');
-                    const ok = (!dari || akhir >= dari) && (!sampai || awal <= sampai);
-                    return ok && khData[i] !== undefined ? { l: b[1] + ' ' + y, v: khData[i] } : null;
-                }).filter(Boolean);
-                if (kehadiranChartInstance) {
-                    const ds = kehadiranChartInstance.data.datasets[0];
-                    kehadiranChartInstance.data.labels = rows.map(r => r.l);
-                    ds.data = rows.map(r => r.v);
-                    ds.label = 'Kehadiran Keluarga — Seluruh Anggota (%)';
-                    kehadiranChartInstance.update();
-                }
-                const em = $('chart-empty');
-                em.classList.toggle('hidden', rows.length > 0);
-                em.textContent = khLoaded ? 'Tidak ada data pada rentang tanggal ini. Silakan ubah tanggal.' : 'Silakan login Barcode & PIN untuk menampilkan grafik kehadiran keluarga Anda.';
-                const v = rows.map(r => r.v);
-                $('st-avg').textContent = v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) + '%' : '-';
-                $('st-max').textContent = v.length ? Math.max(...v) + '%' : '-';
-                $('st-last').textContent = v.length ? v[v.length - 1] + '%' : '-';
+            const KH_WARNA = ['#1E4620','#7C9246','#2F7D6B','#C0713A','#8A5A9E','#3B6EA5'];
+            const KH_POS_BAWAAN = ['POSYANDU MAWAR','POSYANDU MINERAL 01','POSYANDU MINERAL 02','POSYANDU VITAMIN','POSYANDU PROTEIN','POSYANDU SEJAHTERA'];
+            function khDaftarPosyandu() {
+                try {
+                    const d = window.GPData && GPData.get('posyandu');
+                    const n = (Array.isArray(d) ? d : []).map(x => typeof x === 'string' ? x : (x && (x.nama || x.name))).filter(Boolean);
+                    if (n.length) return n;
+                } catch (e) {}
+                return KH_POS_BAWAAN;
             }
-            function resetKhFilter() {
-                document.getElementById('filter-dari').value = '2026-05-01';
-                document.getElementById('filter-sampai').value = '2026-10-31';
-                applyKhFilter();
+            function khIsiPosyandu() {
+                const sel = document.getElementById('filter-posyandu'); if (!sel) return;
+                const cur = sel.value;
+                sel.innerHTML = '<option value="semua">Semua Posyandu</option>';
+                khDaftarPosyandu().forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o); });
+                if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
             }
-            function updateKehadiranChart(dataArr) {
-                khData = dataArr.slice(); khLoaded = true;
-                document.getElementById('chart-subtitle').innerText = "Grafik kehadiran posyandu terverifikasi 100% aktif (6 Bulan Terakhir).";
-                resetKhFilter();
-            }
+            function khRgba(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
+            /* Grafik ini data umum (bukan data keluarga): tidak berubah saat login/scan */
+            function updateKehadiranChart(dataArr) { }
 
 
             const BMI_STD = {
@@ -2876,6 +2938,12 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                 w.textContent = msg || ''; w.classList.toggle('hidden', !msg);
                 if (msg) document.getElementById('bmi-result').classList.add('hidden');
                 return false;
+            }
+            function resetBmi() {
+                ['bmi-umur','bmi-bulan','bmi-nama','bmi-bb','bmi-tb'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
+                bmiWarn('');
+                document.getElementById('bmi-result').classList.add('hidden');
+                window.lastBMI = null;
             }
             function gantiGrupBmi() {
                 const el = id => document.getElementById(id), r = el('bmi-grup').value === 'remaja', o = el('bmi-std').options;
@@ -3008,14 +3076,17 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                     let reply = "Terima kasih atas pertanyaannya! Silakan koordinasi lebih lanjut dengan Bidan Desa atau Kader Posyandu terdekat.";
                     const lower = message.toLowerCase();
 
-                    if (lower.includes('jadwal') || lower.includes('balita')) {
-                        reply = "📅 Jadwal Posyandu Balita RW 01 dilaksanakan setiap tanggal 12 pukul 08.00 - 11.30 WIB di Poskesdes RT 02 Dusun Gonoharjo.";
+                    const jadwalTeks = () => window.s1JawabJadwal ? window.s1JawabJadwal(message) : "Jadwal belum bisa dimuat. Silakan lihat kotak Jadwal Posyandu atau tanyakan kepada Kader.";
+                    if (lower.includes('jadwal') || lower.includes('kapan')) {
+                        reply = jadwalTeks();
                     } else if (lower.includes('profil') || lower.includes('buka') || lower.includes('pin')) {
                         reply = "🔑 Untuk membuka Profil Keluarga, silakan masukkan Barcode dan PIN 6 Digit pada tombol Verifikasi PIN. Kalkulator KMS/BMI bisa dipakai langsung tanpa login.";
                     } else if (lower.includes('kms') || lower.includes('hitung')) {
                         reply = "⚖️ Kalkulator KMS Balita mengukur Z-Score BB/U, TB/U, dan BB/TB sesuai standar WHO & Permenkes No. 2/2020.";
                     } else if (lower.includes('stunting') || lower.includes('gizi')) {
                         reply = "🥗 Pencegahan stunting dapat dilakukan dengan pemberian Protein Hewani setiap hari pada MPASI balita serta rutin memantau kenaikan berat badan.";
+                    } else if (lower.includes('balita')) {
+                        reply = jadwalTeks();
                     }
 
                     const astiHtml = `
@@ -3041,11 +3112,7 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                 document.getElementById('modal-usulan').classList.add('hidden');
             }
 
-            function submitUsulanData(event) {
-                event.preventDefault();
-                closeModalUsulan();
-                alert('📩 Usulan berhasil dikirimkan ke Web Kader & Web Admin!');
-            }
+            function submitUsulanData(event) { return s1KirimUsulan(event); }
 
             function openModalLayanan(klaster, type) {
                 const modal = document.getElementById('modal-layanan');
@@ -4638,6 +4705,889 @@ const ACARA=[
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+</script>
+<script src="gp-config.js"></script>
+<script id="s1-konten">
+/* GP-SYNC:BEGIN */
+window.GPData = window.GPData || (function () {
+    /* GPData v2 = penyimpanan lokal (sama seperti v1) + sinkronisasi ke server (paket B2).
+       Tanpa konfigurasi (GPData.sync.config belum dipanggil) perilakunya SAMA dengan v1.
+       Kontrak server: PROGRESS.md 11.4 dan 11.12. */
+    const NS = 'gp:', subs = {};
+    const sig = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+    let hook = null, luarHook = null;
+    function get(key, def) { try { const r = JSON.parse(localStorage.getItem(NS + key)); if (r && typeof r.d === 'string' && r.h === sig(r.d)) return JSON.parse(r.d); } catch (e) {} return def; }
+    function tulis(key, val) { let d; try { d = JSON.stringify(val); localStorage.setItem(NS + key, JSON.stringify({d, h: sig(d), t: Date.now()})); } catch (e) { return null; } (subs[key] || []).forEach(f => { try { f(val); } catch (e) {} }); return d; }
+    function set(key, val) { const d = tulis(key, val); if (d === null) return false; if (hook) { try { hook(key, d); } catch (e) {} } return true; }
+    function watch(key, fn) { (subs[key] = subs[key] || []).push(fn); return () => { subs[key] = (subs[key] || []).filter(f => f !== fn); }; }
+    function log(entry) { const e = Object.assign({waktu: new Date().toISOString()}, entry); const Lg = get('log', []); Lg.unshift(e); tulis('log', Lg.slice(0, 500)); if (hook) { try { hook('@log', e); } catch (x) {} } }
+    window.addEventListener('storage', ev => { if (!ev.key || ev.key.indexOf(NS) !== 0) return; const k = ev.key.slice(NS.length); if (k.charAt(0) === '_') { if (luarHook) { try { luarHook(k.slice(1)); } catch (e) {} } return; } (subs[k] || []).forEach(f => { try { f(get(k)); } catch (e) {} }); });
+
+    /* ===================== SINKRONISASI ===================== */
+    const SY = (function () {
+        const JENIS = {warga: 'arr', kunjungan: 'arr', usulan: 'arr', foto: 'arr', kehadiran: 'arr', konfirmasi: 'map',
+            posyandu: 'doc', konten: 'doc', setting: 'doc', 'setting.grafik': 'doc', 'setting.foto': 'doc'};
+        const C = {url: '', web: '', tulis: [], baca: [], saring: null, jendelaHari: 0, interval: 60000, tundaKirim: 1200, batchOp: 200, batchByte: 700000, ui: true};
+        const L = {};                 // status
+        let ofs = 0, auth = null, out = [], outIdx = {}, sh = {}, since = 0, konfl = [], tolak = [], logq = [];
+        let aktif = false, sedang = false, offline = false, galat = '', terakhir = 0, timerR = null, timerK = null, timerP = null, backoff = 0, ssig = '';
+        const dirty = {}, lastD = {}, inflight = {};
+        const ev = {status: [], konflik: [], auth: []};
+        const PERWEB = {auth: 1, since: 1, ssig: 1};   // sesi dan kemajuan tarik terpisah per web (Admin dan Karta bisa satu browser)
+        const M = k => 'gp:_' + (PERWEB[k] ? k + '.' + C.web : k);
+        const mGet = (k, def) => { try { const v = localStorage.getItem(M(k)); return v == null ? def : JSON.parse(v); } catch (e) { return def; } };
+        const mSet = (k, v) => { try { localStorage.setItem(M(k), JSON.stringify(v)); return true; } catch (e) { galat = 'Penyimpanan perangkat penuh'; return false; } };
+        const fnv = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + ':' + s.length; };
+        const uid = () => 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+        const emit = (n, a) => (ev[n] || []).forEach(f => { try { f(a); } catch (e) {} });
+        const siap = () => !!(C.url && auth && auth.token && (!auth.kedaluwarsa || auth.kedaluwarsa > Date.now()));
+
+        function muat() {
+            ofs = mGet('ofs', 0) || 0; auth = mGet('auth', null); out = mGet('out', []); since = mGet('since', 0) || 0; konfl = mGet('kf', []); tolak = mGet('tolak', []); logq = mGet('logq', []); ssig = mGet('ssig', '');
+            outIdx = {}; out.forEach(o => { outIdx[o.k + '|' + o.i] = o; }); sh = {};
+        }
+        const simpanOut = () => { mSet('out', out); };
+        const shadow = k => (sh[k] = sh[k] || mGet('sh:' + k, null));
+        const simpanSh = k => { if (sh[k]) mSet('sh:' + k, sh[k]); };
+
+        // ---------- status ----------
+        function status() {
+            let st = 'sinkron';
+            if (!C.url) st = 'mati'; else if (!siap()) st = 'masuk';
+            else if (galat && !offline) st = 'galat'; else if (offline) st = 'offline';
+            else if (konfl.length) st = 'konflik'; else if (sedang) st = 'kirim'; else if (out.length) st = 'tertunda';
+            return {state: st, tertunda: out.length, konflik: konfl.length, ditolak: tolak.length, terakhir, galat, offline};
+        }
+        const TEKS = {mati: '', masuk: 'Belum masuk', sinkron: 'Tersinkron', tertunda: 'Menunggu kirim', kirim: 'Mengirim…', offline: 'Offline', konflik: 'Konflik', galat: 'Gagal sinkron'};
+        let pil = null, panel = null;
+        function gambar() {
+            const s = status(); emit('status', s);
+            if (!C.ui || !pil) return;
+            if (s.state === 'mati') { pil.style.display = 'none'; return; }
+            pil.style.display = '';
+            const warna = {sinkron: '#15803d', kirim: '#1d4ed8', tertunda: '#b45309', offline: '#b45309', konflik: '#b91c1c', galat: '#b91c1c', masuk: '#475569'}[s.state] || '#475569';
+            pil.style.background = warna;
+            pil.textContent = TEKS[s.state] + (s.tertunda && s.state !== 'sinkron' ? ' (' + s.tertunda + ')' : '') + (s.konflik && s.state !== 'konflik' ? ' · konflik ' + s.konflik : '');
+            pil.title = 'Klik untuk rincian sinkronisasi';
+            if (panel && panel.style.display !== 'none') isiPanel();
+        }
+        function isiPanel() {
+            const s = status(), w = s.terakhir ? new Date(s.terakhir).toLocaleTimeString('id-ID') : 'belum pernah';
+            panel.innerHTML = '';
+            const baris = t => { const d = document.createElement('div'); d.textContent = t; d.style.margin = '2px 0'; panel.appendChild(d); };
+            baris('Status: ' + TEKS[s.state]); baris('Menunggu kirim: ' + s.tertunda); baris('Terakhir tersinkron: ' + w);
+            if (s.konflik) baris('Konflik: ' + s.konflik + ' (versi petugas lain dipakai)');
+            if (s.ditolak) baris('Ditolak server: ' + s.ditolak);
+            if (s.galat) baris('Catatan: ' + s.galat);
+            const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Sinkronkan sekarang';
+            b.style.cssText = 'margin-top:6px;padding:4px 8px;border-radius:6px;border:0;background:#0f172a;color:#fff;font-size:11px;cursor:pointer';
+            b.onclick = () => { sekarang(); }; panel.appendChild(b);
+            if (s.konflik || s.ditolak) { const c = document.createElement('button'); c.type = 'button'; c.textContent = 'Tandai sudah dibaca'; c.style.cssText = b.style.cssText + ';margin-left:6px;background:#475569'; c.onclick = () => { konfl = []; tolak = []; mSet('kf', konfl); mSet('tolak', tolak); gambar(); }; panel.appendChild(c); }
+        }
+        function pasangUI() {
+            if (!C.ui || pil || typeof document === 'undefined') return;
+            const f = () => {
+                if (pil) return;
+                pil = document.createElement('button'); pil.type = 'button'; pil.id = 'gp-sync-pil'; pil.className = 'no-print';
+                pil.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483000;font:600 11px/1.2 system-ui,sans-serif;color:#fff;border:0;border-radius:999px;padding:5px 10px;opacity:.88;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.3)';
+                panel = document.createElement('div'); panel.id = 'gp-sync-panel'; panel.className = 'no-print'; panel.style.cssText = 'display:none;position:fixed;left:8px;bottom:40px;z-index:2147483000;background:#fff;color:#0f172a;font:12px/1.35 system-ui,sans-serif;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;max-width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)';
+                pil.onclick = () => { panel.style.display = panel.style.display === 'none' ? '' : 'none'; if (panel.style.display !== 'none') isiPanel(); };
+                document.body.appendChild(panel); document.body.appendChild(pil); gambar();
+            };
+            if (document.body) f(); else document.addEventListener('DOMContentLoaded', f);
+        }
+
+        // ---------- diff lokal -> antrean ----------
+        function butir(key, d) {      // [[id, jsonRekaman], ...]
+            let v; try { v = JSON.parse(d); } catch (e) { return []; }
+            const j = JENIS[key], hasil = [];
+            if (j === 'doc') return v && typeof v === 'object' ? [[key, d]] : [];
+            if (j === 'map') { const s = v && v.sesi; if (s && typeof s === 'object') Object.keys(s).forEach(k => { if (s[k] && typeof s[k] === 'object') hasil.push([k, JSON.stringify(s[k])]); }); return hasil; }
+            if (Array.isArray(v)) v.forEach(r => { if (r && typeof r === 'object' && (typeof r.id === 'string' || typeof r.id === 'number')) hasil.push([String(r.id), JSON.stringify(r)]); });
+            return hasil;
+        }
+        function antre(op) {
+            const kk = op.k + '|' + op.i, lama = outIdx[kk];
+            if (lama) {
+                if (op.a === 'del' && lama.a === 'upsert' && !lama.b && !inflight[lama.o]) { out.splice(out.indexOf(lama), 1); delete outIdx[kk]; return; }   // dibuat lalu dihapus sebelum terkirim
+                op.b = lama.b; out.splice(out.indexOf(lama), 1);
+            }
+            out.push(op); outIdx[kk] = op;
+        }
+        function adopsi(key) {        // pertama kali: anggap isi lokal sudah tersinkron (tanpa mengunggah)
+            const r = get(key, null), s = {}; if (r != null) butir(key, JSON.stringify(r)).forEach(([id, js]) => { s[id] = [fnv(js), 0]; });
+            sh[key] = s; simpanSh(key);
+        }
+        function rekonsiliasi(key) {
+            if (!aktif || C.tulis.indexOf(key) < 0) return;
+            let d = lastD[key]; if (d == null) { const r = get(key, null); if (r == null) return; d = JSON.stringify(r); }
+            delete lastD[key];
+            const s = shadow(key); if (!s) { adopsi(key); return; }
+            const jenis = JENIS[key], cur = {}; let n = 0;
+            butir(key, d).forEach(([id, js]) => {
+                const h = fnv(js); cur[id] = 1; const lama = s[id];
+                if (!lama || lama[0] !== h) { antre({o: uid(), k: key, a: jenis === 'doc' ? 'doc' : 'upsert', i: id, b: lama ? lama[1] : 0, v: js}); s[id] = [h, lama ? lama[1] : 0]; n++; }
+            });
+            if (jenis !== 'doc') Object.keys(s).forEach(id => { if (!cur[id]) { antre({o: uid(), k: key, a: 'del', i: id, b: s[id][1], v: null}); delete s[id]; n++; } });
+            if (n) { simpanSh(key); simpanOut(); jadwalKirim(); gambar(); }
+        }
+        function onSet(key, d) {
+            if (key === '@log') { if (aktif && siap()) { logq.push(d); if (logq.length > 200) logq = logq.slice(-200); mSet('logq', logq); jadwalKirim(); } return; }
+            if (!aktif || C.tulis.indexOf(key) < 0) return;
+            lastD[key] = d; dirty[key] = 1;
+            if (!timerR) timerR = setTimeout(() => { timerR = null; Object.keys(dirty).forEach(k => { delete dirty[k]; try { rekonsiliasi(k); } catch (e) {} }); }, 60);
+        }
+        function segera() { if (timerR) { clearTimeout(timerR); timerR = null; } Object.keys(dirty).forEach(k => { delete dirty[k]; try { rekonsiliasi(k); } catch (e) {} }); }
+
+        // ---------- jaringan ----------
+        async function panggil(aksi, body) {
+            const req = Object.assign({aksi}, body || {}); if (auth && auth.token && aksi !== 'login' && aksi !== 'loginKeluarga' && aksi !== 'siapkan') req.token = auth.token;
+            const ac = typeof AbortController !== 'undefined' ? new AbortController() : null, t = ac ? setTimeout(() => ac.abort(), 45000) : null;
+            let r; const t0 = Date.now();
+            try { r = await fetch(C.url, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(req), signal: ac ? ac.signal : undefined}); }
+            catch (e) { const x = new Error('jaringan'); x.jaringan = true; throw x; }
+            finally { if (t) clearTimeout(t); }
+            let j; try { j = await r.json(); } catch (e) { const x = new Error('jaringan'); x.jaringan = true; throw x; }
+            if (j && typeof j.waktu === 'string') { const sv = Date.parse(j.waktu); if (!isNaN(sv)) { const o = Math.round(sv - (t0 + Date.now()) / 2); if (Math.abs(o - ofs) > 500) { ofs = o; mSet('ofs', ofs); } } }
+            return j;
+        }
+        function jadwalKirim(ms) { if (!aktif || timerK) return; timerK = setTimeout(() => { timerK = null; kirimSemua(); }, ms == null ? C.tundaKirim : ms); }
+        function gagalJaringan() { offline = true; backoff = Math.min(300000, (backoff || 2000) * 2); if (timerK) clearTimeout(timerK); timerK = setTimeout(() => { timerK = null; sekarang(); }, backoff); }
+        function berhasil() { offline = false; backoff = 0; galat = ''; terakhir = Date.now(); }
+        function authGagal(r) { if (r && r.kode === 'TIDAK_MASUK') { galat = ''; auth = null; mSet('auth', null); emit('auth', r); gambar(); return true; } return false; }
+
+        let pKirim = null;
+        function kirimSemua() { if (pKirim) return pKirim; pKirim = kirimProses().then(r => { pKirim = null; return r; }, e => { pKirim = null; throw e; }); return pKirim; }
+        async function kirimProses() {
+            if (!aktif || !siap() || sedang) return;
+            sedang = true; gambar();
+            try {
+                segera();
+                for (let guard = 0; guard < 500 && out.length; guard++) {
+                    const batch = []; let byte = 0;
+                    for (const o of out) { const b = (o.v ? o.v.length : 0) + 120; if (batch.length && (batch.length >= C.batchOp || byte + b > C.batchByte)) break; batch.push(o); byte += b; }
+                    batch.forEach(o => { inflight[o.o] = 1; });
+                    let r;
+                    try { r = await panggil('push', {ops: batch.map(o => ({opId: o.o, kunci: o.k, aksi: o.a, id: o.a === 'doc' ? undefined : o.i, baseRev: o.b || 0, nilai: o.v ? JSON.parse(o.v) : null}))}); }
+                    catch (e) { batch.forEach(o => { delete inflight[o.o]; }); if (e.jaringan) gagalJaringan(); else galat = 'Galat tak terduga'; return; }
+                    batch.forEach(o => { delete inflight[o.o]; });
+                    if (!r.ok) { if (authGagal(r)) return; galat = r.pesan || 'Server menolak permintaan'; backoff = Math.min(300000, (backoff || 5000) * 2); timerK = setTimeout(() => { timerK = null; kirimSemua(); }, backoff); return; }
+                    hasilPush(batch, r.hasil || []); berhasil();
+                }
+                if (logq.length) {
+                    const n = logq.length;
+                    try { const r = await panggil('log', {entri: logq.slice(0, 50)}); if (r.ok) { logq = logq.slice(Math.min(n, 50)); mSet('logq', logq); } else if (authGagal(r)) return; } catch (e) { if (e.jaringan) gagalJaringan(); }
+                }
+            } finally { sedang = false; gambar(); }
+            if (aktif && siap() && !offline) { try { await tarik(); } catch (e) {} }
+        }
+
+        function hasilPush(batch, hasil) {
+            const per = {}; hasil.forEach(h => { if (h && h.opId) per[h.opId] = h; });
+            const perubahan = {};
+            batch.forEach(o => {
+                const h = per[o.o]; if (!h) return;
+                const kk = o.k + '|' + o.i, skr = outIdx[kk], sama = skr && skr.o === o.o;
+                if (h.status === 'ok') {
+                    if (sama) { out.splice(out.indexOf(skr), 1); delete outIdx[kk]; } else if (skr && h.rev) skr.b = h.rev;
+                    const s = shadow(o.k); if (s && s[o.i] && h.rev) s[o.i][1] = h.rev;
+                    if (o.a === 'del' && s) delete s[o.i];
+                    if (h.nilai && !skr) (perubahan[o.k] = perubahan[o.k] || []).push({id: o.i, nilai: h.nilai, rev: h.rev});
+                } else if (h.status === 'konflik') {
+                    out = out.filter(x => (x.k + '|' + x.i) !== kk); delete outIdx[kk];
+                    konfl.push({k: o.k, id: o.i, waktu: new Date().toISOString(), lokal: o.v ? o.v.slice(0, 2000) : null}); if (konfl.length > 50) konfl.shift();
+                    (perubahan[o.k] = perubahan[o.k] || []).push({id: o.i, nilai: h.nilai, rev: h.rev}); emit('konflik', {kunci: o.k, id: o.i});
+                } else {
+                    if (sama) { out.splice(out.indexOf(skr), 1); delete outIdx[kk]; }
+                    tolak.push({k: o.k, id: o.i, alasan: h.alasan || '', waktu: new Date().toISOString()}); if (tolak.length > 50) tolak.shift();
+                }
+            });
+            Object.keys(perubahan).forEach(k => terapkanServer(k, perubahan[k], true));
+            Object.keys(sh).forEach(simpanSh); simpanOut(); mSet('kf', konfl); mSet('tolak', tolak);
+        }
+
+        // ---------- tarik & gabung ----------
+        function buatSaring() {
+            const s = Object.assign({}, C.saring || {});
+            if (C.jendelaHari > 0) s.tglMin = new Date(Date.now() - C.jendelaHari * 86400000).toISOString().slice(0, 10);
+            return Object.keys(s).length ? s : undefined;
+        }
+        let pTarik = null;
+        function tarik() { if (pTarik) return pTarik; pTarik = tarikProses().then(r => { pTarik = null; return r; }, e => { pTarik = null; throw e; }); return pTarik; }
+        async function tarikProses() {
+            if (!aktif || !siap()) return;
+            const sg = buatSaring(), sgs = JSON.stringify(C.saring || {}) + '|' + (C.jendelaHari || 0);
+            if (sgs !== ssig) { since = 0; ssig = sgs; mSet('ssig', ssig); mSet('since', 0); }
+            for (let guard = 0; guard < 400; guard++) {
+                let r;
+                try { r = await panggil('pull', {since, limit: 500, saring: sg}); } catch (e) { if (e.jaringan) gagalJaringan(); gambar(); return; }
+                if (!r.ok) { if (!authGagal(r)) galat = r.pesan || 'Gagal menarik data'; gambar(); return; }
+                gabung(r.ubah || []); since = r.rev; mSet('since', since); berhasil();
+                if (!r.lagi) break;
+            }
+            gambar();
+        }
+        function gabung(ubah) {
+            const per = {}; ubah.forEach(u => { const key = u.dok ? u.k : u.k; if (JENIS[key] && (C.baca.length === 0 || C.baca.indexOf(key) >= 0)) (per[key] = per[key] || []).push(u); });
+            Object.keys(per).forEach(k => terapkanServer(k, per[k], false));
+        }
+        // daftar: [{id, nilai (objek) | hapus, rev}] -> terapkan ke nilai lokal, perbarui bayangan
+        function terapkanServer(key, daftar, paksa) {
+            const jenis = JENIS[key]; let s = shadow(key); if (!s) { adopsi(key); s = sh[key]; }
+            let lokal = get(key, null), berubah = false;
+            if (jenis === 'doc') {
+                const u = daftar[daftar.length - 1]; if (!u || (!paksa && outIdx[key + '|' + key])) return;
+                if (u.hapus || u.nilai == null) return;
+                const js = JSON.stringify(u.nilai), h = fnv(js);
+                if (s[key] && s[key][0] === h) { s[key][1] = u.rev; simpanSh(key); return; }
+                s[key] = [h, u.rev]; simpanSh(key); tulis(key, u.nilai); return;
+            }
+            let arr = null, idx = null, obj = null;
+            if (jenis === 'arr') { arr = Array.isArray(lokal) ? lokal : []; idx = new Map(); arr.forEach((r, i) => { if (r && typeof r === 'object' && (typeof r.id === 'string' || typeof r.id === 'number')) idx.set(String(r.id), i); }); }
+            else { obj = lokal && typeof lokal === 'object' && !Array.isArray(lokal) ? lokal : {}; obj.sesi = obj.sesi && typeof obj.sesi === 'object' ? obj.sesi : {}; }
+            const baru = [], buang = new Set();
+            daftar.forEach(u => {
+                const id = String(u.id); if (!paksa && outIdx[key + '|' + id]) return;   // masih ada perubahan lokal yang belum terkirim
+                if (u.hapus || u.nilai == null) {
+                    if (jenis === 'arr') { if (idx.has(id)) { buang.add(idx.get(id)); berubah = true; } } else if (id in obj.sesi) { delete obj.sesi[id]; berubah = true; }
+                    delete s[id]; return;
+                }
+                const js = JSON.stringify(u.nilai), h = fnv(js);
+                if (s[id] && s[id][0] === h) { s[id][1] = u.rev; return; }
+                s[id] = [h, u.rev];
+                if (jenis === 'arr') { if (idx.has(id)) arr[idx.get(id)] = u.nilai; else baru.push(u.nilai); } else obj.sesi[id] = u.nilai;
+                berubah = true;
+            });
+            if (berubah) {
+                if (jenis === 'arr') { let hasil = buang.size ? arr.filter((r, i) => !buang.has(i)) : arr; if (baru.length) hasil = baru.reverse().concat(hasil); tulis(key, hasil); }
+                else { obj.diperbarui = new Date().toISOString(); tulis(key, obj); }
+            }
+            simpanSh(key);
+        }
+
+        // ---------- kontrol ----------
+        async function sekarang() {
+            if (!aktif || !siap()) { gambar(); return status(); }
+            offline = false; galat = ''; segera(); await kirimSemua(); if (!out.length) { try { await tarik(); } catch (e) {} } gambar(); return status();
+        }
+        function mulaiPeriodik() {
+            if (timerP || typeof document === 'undefined') return;
+            timerP = setInterval(() => { if (document.visibilityState !== 'hidden' && aktif && siap() && !sedang) { out.length ? kirimSemua() : tarik(); } }, C.interval);
+            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sekarang(); });
+            window.addEventListener('online', () => { sekarang(); });
+            window.addEventListener('offline', () => { offline = true; gambar(); });
+        }
+        function aktifkan() {
+            const baru = !!(C.url && C.web);
+            if (!baru) { aktif = false; gambar(); return; }
+            aktif = true; muat();
+            C.tulis.forEach(k => { if (JENIS[k] && !shadow(k)) adopsi(k); });
+            pasangUI(); mulaiPeriodik(); gambar();
+            if (siap()) setTimeout(() => { out.length ? kirimSemua() : tarik(); }, 50);
+        }
+        function config(o) { Object.assign(C, o || {}); hook = onSet; luarHook = luar; aktifkan(); return status(); }
+        function luar(k) {   // perubahan metadata dari tab lain
+            if (k === 'out') { out = mGet('out', []); outIdx = {}; out.forEach(o => { outIdx[o.k + '|' + o.i] = o; }); }
+            else if (k === 'auth.' + C.web) { auth = mGet('auth', null); }
+            else if (k.indexOf('sh:') === 0) { delete sh[k.slice(3)]; }
+            else if (k === 'since.' + C.web) since = mGet('since', 0) || 0;
+            gambar();
+        }
+        function masuk(token, info, kedaluwarsa) { auth = {token, info: info || null, kedaluwarsa: kedaluwarsa || 0}; mSet('auth', auth); galat = ''; gambar(); if (aktif) sekarang(); }
+        function keluar() { auth = null; mSet('auth', null); mSet('since', 0); since = 0; gambar(); }
+        async function login(aksi, body) {
+            const r = await panggil(aksi, body);
+            if (r && r.ok && r.token) masuk(r.token, r.akun || {kk: r.kk}, r.kedaluwarsa);
+            return r;
+        }
+        function unggahSemua(keys) {   // kirim seluruh isi lokal ke server (mis. data hasil impor di perangkat Karta)
+            (keys || C.tulis).forEach(k => { if (JENIS[k] && C.tulis.indexOf(k) >= 0) { sh[k] = {}; lastD[k] = JSON.stringify(get(k, null)); rekonsiliasi(k); } });
+            return sekarang();
+        }
+        function bersihkan() {   // hapus salinan data di perangkat ini (dipakai Sasaran saat keluar atau ganti keluarga)
+            Object.keys(JENIS).forEach(k => { try { localStorage.removeItem(NS + k); localStorage.removeItem(M('sh:' + k)); } catch (e) {} });
+            ['out', 'kf', 'tolak', 'logq'].forEach(k => { try { localStorage.removeItem(M(k)); } catch (e) {} });
+            out = []; outIdx = {}; sh = {}; konfl = []; tolak = []; logq = []; since = 0; mSet('since', 0); gambar();
+        }
+        const nowMs = () => Date.now() + ofs;
+        return {config, masuk, keluar, bersihkan, nowMs, nowIso: () => new Date(nowMs()).toISOString(), url: () => C.url, web: () => C.web, siap: () => siap(), login, panggil, sekarang, unggahSemua, status, token: () => (auth ? auth.token : null), akun: () => (auth ? auth.info : null),
+            konflik: () => konfl.slice(), ditolak: () => tolak.slice(), on: (n, f) => { (ev[n] = ev[n] || []).push(f); }, _tunggu: async () => { for (let i = 0; i < 100 && (sedang || timerR || timerK); i++) await new Promise(r => setTimeout(r, 30)); }};
+    })();
+
+    // dokumen kunci: posyandu, warga, kunjungan, foto, konten, setting, akun, usulan, konfirmasi, log
+    return {v: 2, get, set, watch, log, sync: SY};
+})();
+/* GP-SYNC:END */
+/* GP-SERVER:BEGIN */
+window.GPServer = window.GPServer || (function () {
+    /* GPServer = penghubung "masuk lewat server" (paket B3). Dipakai bersama oleh Admin, Karta, Kader, Sasaran.
+       Bergantung pada GPData.sync (blok GP-SYNC). Tanpa alamat server, aktif() = false dan web berjalan seperti sebelum B3. */
+    'use strict';
+    const KU = 'gp_server_url', KT = 'gps_tanda_';
+    let W = '', OPT = null;
+    const SY = () => window.GPData && window.GPData.sync;
+    const adaUrl = u => typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/.test(u);
+    function url() {
+        let v = ''; try { v = localStorage.getItem(KU) || ''; } catch (e) {}
+        if (adaUrl(v)) return v;
+        return adaUrl(window.GP_SERVER_URL) ? window.GP_SERVER_URL : '';
+    }
+    function setUrl(u) { try { if (u) localStorage.setItem(KU, u); else localStorage.removeItem(KU); return true; } catch (e) { return false; } }
+    const aktif = () => !!url();
+    const KODE = {
+        TIDAK_MASUK: 'Sesi berakhir atau belum masuk. Silakan masuk lagi.', SALAH: 'ID atau sandi/PIN salah.', TERKUNCI: 'Terlalu banyak percobaan salah. Coba lagi nanti.',
+        DILARANG: 'Akun ini tidak diizinkan melakukan hal itu.', FORMAT: 'Isian tidak sesuai aturan.', SIBUK: 'Server sedang sibuk. Coba lagi sebentar lagi.', GALAT: 'Terjadi galat di server. Coba lagi.',
+        SUDAH_ADA: 'Sudah ada.', TIDAK_ADA: 'Data tidak ditemukan.', BATAS: 'Melebihi batas.', KONFLIK: 'Data diubah petugas lain.'
+    };
+    const JARINGAN = 'Tidak bisa terhubung ke server. Periksa sinyal internet lalu coba lagi.';
+    const pesan = r => (r && (r.pesan || KODE[r.kode])) || 'Gagal. Coba lagi.';
+    const gagal = r => ({ ok: false, kode: r && r.kode, pesan: pesan(r) });
+    const tunda = ms => new Promise(r => setTimeout(r, ms));
+    async function panggil(aksi, body) {
+        if (!aktif() || !SY()) return { ok: false, kode: 'JARINGAN', pesan: 'Alamat server belum diatur.' };
+        try { return await SY().panggil(aksi, body || {}); }
+        catch (e) { return { ok: false, kode: 'JARINGAN', pesan: JARINGAN }; }
+    }
+
+    // ---------- konfigurasi ----------
+    // Mode server: buang PIN/sandi lama yang tersimpan polos di perangkat (HARUS sebelum sinkronisasi diaktifkan, agar tidak dihitung sebagai perubahan data)
+    function bersihLokal() {
+        try {
+            const w = window.GPData.get('warga', null);
+            if (Array.isArray(w) && w.some(x => x && typeof x === 'object' && ('pin' in x || 'password' in x || 'sandi' in x)))
+                window.GPData.set('warga', w.map(x => { if (!x || typeof x !== 'object') return x; const y = Object.assign({}, x); if ('pin' in y) y.pinPerluReset = true; delete y.pin; delete y.password; delete y.sandi; return y; }));
+            ['gp:akun', 'gp_akun_admin', 'gp_akun_kader', 'gp_akun_lama_cadangan'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+        } catch (e) {}
+    }
+    function init(opt) {
+        OPT = Object.assign({}, opt || {}); W = OPT.web || '';
+        if (!aktif() || !SY()) return false;
+        if (OPT.bersihLokal) bersihLokal();
+        delete OPT.bersihLokal;
+        const saringAkun = OPT.saringAkun; delete OPT.saringAkun;
+        SY().config(Object.assign({ url: url(), ui: true }, OPT));
+        if (saringAkun) {   // muat ulang halaman: batasi unduhan sesuai posyandu bertugas akun (supaya penyimpanan perangkat tidak penuh)
+            const a = SY().akun(); if (a && Array.isArray(a.posyandu) && a.posyandu.length) ubahKonfig({ saring: { posyandu: a.posyandu } });
+        }
+        return true;
+    }
+    function ubahKonfig(extra) { if (!aktif() || !SY()) return; OPT = Object.assign({}, OPT, extra || {}); SY().config(Object.assign({ url: url() }, OPT)); }
+    function sudahMasuk() { if (!aktif() || !SY()) return false; const s = SY().status().state; return s !== 'mati' && s !== 'masuk'; }
+    const akun = () => (SY() ? SY().akun() : null);
+    const waktuIso = () => (SY() && SY().nowIso ? SY().nowIso() : new Date().toISOString());
+    async function tungguSinkron(ms) { try { await Promise.race([SY().sekarang(), tunda(ms || 30000)]); } catch (e) {} }
+
+    // ---------- tanda sesi (agar muat ulang halaman tidak minta masuk lagi) ----------
+    function tandai(mode, nilai) {
+        const st = mode === 'lokal' ? localStorage : sessionStorage;
+        try { if (nilai) st.setItem(KT + W, '1'); else st.removeItem(KT + W); } catch (e) {}
+    }
+    function pulihkan(mode) {   // mode 'lokal' (tetap setelah tab ditutup, mis. Kader) atau 'tab' (hanya selama tab dibuka)
+        if (!sudahMasuk()) return null;
+        const st = mode === 'lokal' ? localStorage : sessionStorage; let t = null; try { t = st.getItem(KT + W); } catch (e) {}
+        return t ? akun() : null;
+    }
+
+    // ---------- masuk dan keluar ----------
+    async function masukStaf(id, sandi, opsi) {
+        opsi = opsi || {};
+        if (!aktif()) return { ok: false, pesan: 'Alamat server belum diatur.' };
+        let r; try { r = await SY().login('login', { id: String(id || '').trim(), sandi: String(sandi || ''), web: W }); }
+        catch (e) { return { ok: false, kode: 'JARINGAN', pesan: JARINGAN + ' Masuk membutuhkan internet.' }; }
+        if (!r || !r.ok) return gagal(r);
+        if (opsi.saring && r.akun) { const p = (r.akun.posyandu || []); if (p.length) ubahKonfig({ saring: { posyandu: p } }); else ubahKonfig({ saring: null }); }
+        tandai(opsi.tanda === 'lokal' ? 'lokal' : 'tab', true);
+        await tungguSinkron(opsi.tunggu || 30000);
+        return { ok: true, akun: r.akun };
+    }
+    async function masukKeluarga(kk, pin) {
+        if (!aktif()) return { ok: false, pesan: 'Alamat server belum diatur.' };
+        kk = String(kk || '').trim().toUpperCase();
+        const lama = akun(); if (!lama || String(lama.kk || '').toUpperCase() !== kk) SY().bersihkan();   // jangan pernah mencampur data dua keluarga
+        let r; try { r = await SY().login('loginKeluarga', { kk, pin: String(pin || '') }); }
+        catch (e) { return { ok: false, kode: 'JARINGAN', pesan: JARINGAN + ' Masuk membutuhkan internet.' }; }
+        if (!r || !r.ok) return gagal(r);
+        await tungguSinkron(25000);
+        return { ok: true, kk: r.kk };
+    }
+    async function keluar(opsi) {
+        opsi = opsi || {};
+        if (!aktif() || !SY()) return;
+        if (sudahMasuk()) {
+            try { await Promise.race([SY().sekarang(), tunda(6000)]); } catch (e) {}
+            try { await Promise.race([SY().panggil('logout', {}), tunda(5000)]); } catch (e) {}
+        }
+        SY().keluar(); tandai('lokal', false); tandai('tab', false);
+        if (opsi.hapusData) SY().bersihkan();
+    }
+    // Sasaran: halaman baru dimuat tanpa masuk → buang sisa sesi dan salinan data keluarga sebelumnya.
+    // Bila masih ada kiriman tertunda (mis. usulan saat offline), sesi dipertahankan di latar sampai terkirim, baru dibuang.
+    function bersihkanSesiKeluarga(masihMasuk) {
+        if (!aktif() || !SY()) return;
+        let selesai = false;
+        const jalan = () => {
+            if (selesai) return true;
+            if (masihMasuk && masihMasuk()) return false;
+            if (SY().status().tertunda > 0 && SY().status().state !== 'masuk') return false;
+            selesai = true; try { SY().keluar(); SY().bersihkan(); } catch (e) {} return true;
+        };
+        if (!jalan()) SY().on('status', () => { jalan(); });
+    }
+
+    // ---------- penyiapan dan akun ----------
+    async function siapkan(kunci, id, nama, sandi) {
+        const r = await panggil('siapkan', { kunciSiapkan: String(kunci || '').trim(), id: String(id || '').trim(), nama: String(nama || '').trim(), sandi: String(sandi || '') });
+        return r.ok ? { ok: true } : gagal(r);
+    }
+    async function akunDaftar() { const r = await panggil('akun.daftar'); return r.ok ? { ok: true, akun: r.akun } : gagal(r); }
+    async function akunSimpan(a) { const r = await panggil('akun.simpan', { akun: a }); return r.ok ? { ok: true, akun: r.akun } : gagal(r); }
+    async function akunHapus(id) { const r = await panggil('akun.hapus', { id }); return r.ok ? { ok: true } : gagal(r); }
+
+    // ---------- PIN ----------
+    async function pinSet(daftar, onProgres) {   // [{kk, pin}] → {ok, hasil:[{kk,ok,alasan}]}
+        const hasil = [];
+        for (let i = 0; i < daftar.length; i += 300) {
+            const bagian = daftar.slice(i, i + 300), r = await panggil('pin.set', { daftar: bagian });
+            if (!r.ok) { bagian.forEach(d => hasil.push({ kk: d.kk, ok: false, alasan: pesan(r) })); if (r.kode === 'TIDAK_MASUK' || r.kode === 'JARINGAN') { daftar.slice(i + 300).forEach(d => hasil.push({ kk: d.kk, ok: false, alasan: pesan(r) })); break; } }
+            else (r.hasil || []).forEach(h => hasil.push(h));
+            if (onProgres) onProgres(Math.min(daftar.length, i + 300), daftar.length);
+        }
+        return { ok: hasil.length > 0 && hasil.every(h => h.ok), hasil };
+    }
+    async function pinGanti(lama, baru) { const r = await panggil('pin.ganti', { lama: String(lama || ''), baru: String(baru || '') }); return r.ok ? { ok: true } : gagal(r); }
+
+    // ---------- nomor kartu dari server (Karta) ----------
+    const KP = 'gp:_pool';
+    const poolBaca = () => { try { const v = JSON.parse(localStorage.getItem(KP) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } };
+    const poolTulis = p => { try { localStorage.setItem(KP, JSON.stringify(p)); } catch (e) {} };
+    async function siapkanId(rw, rt, n, ada) {   // pastikan ada n nomor siap pakai; ada(id) = true bila nomor itu sudah dipakai di perangkat ini
+        const k = String(rw) + String(rt); let p = poolBaca(); p[k] = (p[k] || []).filter(id => !(ada && ada(id)));
+        for (let guard = 0; guard < 6 && p[k].length < n; guard++) {
+            const butuh = n - p[k].length, r = await panggil('klaim', { jenis: 'warga', rw: String(rw), rt: String(rt), jumlah: butuh });
+            if (!r.ok) { poolTulis(p); return gagal(r); }
+            p = poolBaca(); p[k] = (p[k] || []).concat((r.ids || []).filter(id => !(ada && ada(id)))); poolTulis(p);
+        }
+        return p[k].length >= n ? { ok: true } : { ok: false, pesan: 'Nomor kartu belum bisa disiapkan. Coba lagi.' };
+    }
+    function ambilId(rw, rt) { const k = String(rw) + String(rt), p = poolBaca(), a = p[k] || []; if (!a.length) return null; const id = a.shift(); p[k] = a; poolTulis(p); return id; }
+    const sisaId = (rw, rt) => (poolBaca()[String(rw) + String(rt)] || []).length;
+
+    // ---------- unggah isi lokal (Karta) ----------
+    async function unggahLokal(keys) { if (!sudahMasuk()) return { ok: false, pesan: 'Masuk dulu.' }; await SY().unggahSemua(keys); await tungguSinkron(60000); return { ok: true, status: SY().status() }; }
+
+    // ---------- dialog alamat server ----------
+    function dialog() {
+        let el = document.getElementById('gps-dlg'); if (el) el.remove();
+        el = document.createElement('div'); el.id = 'gps-dlg'; el.className = 'no-print';
+        el.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,Arial,sans-serif';
+        const bawaan = adaUrl(window.GP_SERVER_URL) ? window.GP_SERVER_URL : '';
+        el.innerHTML = '<div role="dialog" aria-modal="true" aria-label="Alamat server" style="background:#fff;color:#0f172a;border-radius:16px;max-width:520px;width:100%;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.4)">'
+            + '<h3 style="margin:0 0 6px;font-size:16px;font-weight:800">Alamat server Go Positif</h3>'
+            + '<p style="margin:0 0 10px;font-size:12px;color:#475569">Tempel alamat web app Google Apps Script (berakhiran <b>/exec</b>) dari pemilik proyek. Pengaturan ini hanya berlaku di perangkat ini.'
+            + (bawaan ? ' Alamat bawaan dari berkas gp-config.js: <span id="gps-bw" style="word-break:break-all"></span>' : '') + '</p>'
+            + '<input id="gps-u" type="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #94a3b8;border-radius:10px;font-size:13px">'
+            + '<p id="gps-m" role="status" style="min-height:18px;margin:8px 0 0;font-size:12px;font-weight:700"></p>'
+            + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button type="button" id="gps-s" style="padding:9px 14px;border:0;border-radius:10px;background:#166534;color:#fff;font-weight:800;cursor:pointer">Simpan</button>'
+            + '<button type="button" id="gps-t" style="padding:9px 14px;border:1px solid #94a3b8;border-radius:10px;background:#fff;font-weight:700;cursor:pointer">Uji koneksi</button>'
+            + '<button type="button" id="gps-b" style="padding:9px 14px;border:1px solid #94a3b8;border-radius:10px;background:#fff;font-weight:700;cursor:pointer">Pakai bawaan / kosongkan</button>'
+            + '<button type="button" id="gps-x" style="padding:9px 14px;border:1px solid #94a3b8;border-radius:10px;background:#fff;font-weight:700;cursor:pointer;margin-left:auto">Tutup</button></div></div>';
+        document.body.appendChild(el);
+        const $ = id => el.querySelector('#' + id), msg = (t, ok) => { const m = $('gps-m'); m.textContent = t; m.style.color = ok ? '#166534' : '#b91c1c'; };
+        let sekarangU = ''; try { sekarangU = localStorage.getItem(KU) || ''; } catch (e) {}
+        $('gps-u').value = sekarangU || ''; if (bawaan) $('gps-bw').textContent = bawaan;
+        const ambil = () => { const v = $('gps-u').value.trim(); return v; };
+        async function uji(u) {
+            const t0 = Date.now(), ac = typeof AbortController !== 'undefined' ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), 20000) : null;
+            try { const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ aksi: 'ping' }), signal: ac ? ac.signal : undefined }); const j = await r.json(); if (j && j.ok) return { ok: true, ms: Date.now() - t0, versi: j.versi }; return { ok: false, pesan: 'Alamat menjawab tetapi bukan server Go Positif.' }; }
+            catch (e) { return { ok: false, pesan: 'Tidak terhubung. Periksa alamat dan internet.' }; } finally { if (tm) clearTimeout(tm); }
+        }
+        $('gps-t').onclick = async () => { const u = ambil() || bawaan; if (!adaUrl(u)) return msg('Alamat harus diawali https://', false); msg('Menguji…', true); const r = await uji(u); msg(r.ok ? 'Terhubung (' + r.ms + ' ms).' : r.pesan, r.ok); };
+        $('gps-s').onclick = async () => {
+            const u = ambil(); if (!adaUrl(u)) return msg('Alamat harus diawali https:// dan tanpa spasi.', false);
+            msg('Menguji…', true); const r = await uji(u); if (!r.ok) return msg(r.pesan + ' Alamat tidak disimpan.', false);
+            if (u !== sekarangU && sudahMasuk() && !confirm('Mengganti alamat server akan mengeluarkan Anda dari sesi saat ini. Lanjutkan?')) return;
+            setUrl(u); msg('Tersimpan. Memuat ulang…', true); setTimeout(() => location.reload(), 400);
+        };
+        $('gps-b').onclick = () => { setUrl(''); msg('Dikosongkan. Memuat ulang…', true); setTimeout(() => location.reload(), 400); };
+        $('gps-x').onclick = () => el.remove();
+        el.addEventListener('click', e => { if (e.target === el) el.remove(); });
+        el.addEventListener('keydown', e => { if (e.key === 'Escape') el.remove(); });
+        setTimeout(() => { try { $('gps-u').focus(); } catch (e) {} }, 30);
+    }
+    if (typeof location !== 'undefined' && /#pengaturan-server$/.test(location.hash)) window.addEventListener('DOMContentLoaded', () => { try { dialog(); } catch (e) {} });
+
+    return { v: 1, url, setUrl, aktif, init, ubahKonfig, sudahMasuk, akun, waktuIso, tungguSinkron, tandai, pulihkan, masukStaf, masukKeluarga, keluar, bersihkanSesiKeluarga,
+        siapkan, akunDaftar, akunSimpan, akunHapus, pinSet, pinGanti, siapkanId, ambilId, sisaId, unggahLokal, dialog, pesan, panggil, JARINGAN };
+})();
+/* GP-SERVER:END */
+/* GP-INIT:BEGIN */
+try { GPServer.init({"tulis": ["usulan"], "baca": ["warga", "kunjungan", "usulan", "konfirmasi", "kehadiran", "posyandu", "konten", "setting", "setting.grafik"], "ui": false, "bersihLokal": true, "web": "sasaran"}); } catch (e) { console.error(e); }
+/* GP-INIT:END */
+
+/* ===== S1: Pengumuman + Jadwal dari Admin (GPData kunci "konten"), hanya-baca ===== */
+(function () {
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const BLN = ['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOV','DES'];
+    const NADA = ['green','sky','amber','pink','violet','rose'];
+    const POS_BAWAAN = ['POSYANDU MAWAR','POSYANDU MINERAL 01','POSYANDU MINERAL 02','POSYANDU VITAMIN','POSYANDU PROTEIN','POSYANDU SEJAHTERA'];
+    const aktif = a => (Array.isArray(a) ? a : []).filter(x => x && x.aktif !== false);
+    const tglP = t => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t || ''); return m ? {y: +m[1], m: +m[2], d: +m[3], k: m[1] + '-' + m[2] + '-' + m[3]} : null; };
+    function daftarPos() {
+        const d = GPData.get('posyandu', []);
+        const n = (Array.isArray(d) ? d : []).map(x => typeof x === 'string' ? x : (x && (x.nama || x.name))).filter(Boolean);
+        return n.length ? n : POS_BAWAAN;
+    }
+    const nadaPos = nama => { const i = daftarPos().indexOf(nama); return NADA[(i < 0 ? 0 : i) % NADA.length]; };
+    const kosong = t => '<p class="text-center text-xs italic text-earth-brown p-4 rounded-xl bg-base-cream border border-olive-green/15">' + t + '</p>';
+    function render() {
+        const kon = GPData.get('konten', {}) || {};
+        const now = new Date(), bulanIni = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+        const ini = x => { const t = tglP(x.tgl); return t && t.k.slice(0, 7) === bulanIni; };
+        const urut = (a, b) => (a.tgl || '') < (b.tgl || '') ? -1 : 1;
+        if ($('jadwal-legend')) $('jadwal-legend').innerHTML = daftarPos().map(n => `<span class="v8-leg tone-${nadaPos(n)}"><i></i>${esc(n)}</span>`).join('');
+        const rut = aktif(kon.jadwalRutin).filter(ini).sort(urut);
+        if ($('jadwal-rutin')) $('jadwal-rutin').innerHTML = rut.map(j => { const t = tglP(j.tgl);
+            return `<article class="sch-card tone-${nadaPos(j.pos)}"><div class="sch-date"><b>${t.d}</b><small>${BLN[t.m - 1]}</small></div>
+ <div class="min-w-0"><span class="sch-pn">${esc(j.pos)}</span><h5>${esc(j.judul || 'Jadwal Posyandu Rutin')}</h5>
+ <div class="sch-meta"><span><i class="fa-regular fa-clock"></i>${esc(j.jam || '-')}</span><span><i class="fa-solid fa-location-dot"></i>${esc(j.tmp || '-')}</span></div></div></article>`; }).join('') || kosong('Belum ada jadwal rutin bulan ini dari Admin.');
+        const khu = aktif(kon.jadwalKhusus).filter(x => tglP(x.tgl) && tglP(x.tgl).k.slice(0, 7) >= bulanIni).sort(urut);
+        if ($('jadwal-acara')) $('jadwal-acara').innerHTML = khu.map((a, i) => { const t = tglP(a.tgl);
+            return `<article class="evt-card ${i % 2 ? 'b' : ''} tone-${nadaPos(a.pos)}"><div class="evt-ic"><i class="fa-solid fa-star"></i></div>
+ <div class="min-w-0 flex-1"><span class="evt-badge"><i class="fa-solid fa-star"></i>Acara Khusus</span><h5>${esc(a.acara || 'Acara Khusus')}</h5>${a.desk ? '<p>' + esc(a.desk) + '</p>' : ''}
+ <div class="evt-meta"><span class="evt-pill"><i class="fa-regular fa-calendar mr-1"></i>${t.d} ${BLN[t.m - 1]}</span><span class="evt-pill"><i class="fa-regular fa-clock mr-1"></i>${esc(a.jam || '-')}</span><span class="evt-pill"><i class="fa-solid fa-location-dot mr-1"></i>${esc(a.tmp || '-')}</span>${a.pos && a.pos.indexOf('Acara') !== 0 ? '<span class="evt-pill pn">' + esc(a.pos) + '</span>' : ''}</div></div></article>`; }).join('') || kosong('Belum ada acara khusus yang dijadwalkan Admin.');
+        // Pengumuman: paling atas di Info & Penyuluhan, Penting lebih kuat
+        const box = $('info-penyuluhan'), grid = box && box.querySelector('.grid');
+        if (!grid) return;
+        let wrap = $('s1-pengumuman');
+        if (!wrap) { wrap = document.createElement('div'); wrap.id = 's1-pengumuman'; wrap.className = 'space-y-3'; grid.parentNode.insertBefore(wrap, grid); }
+        const peng = aktif(kon.pengumuman).sort((a, b) => (a.pri === 'Penting' ? 0 : 1) - (b.pri === 'Penting' ? 0 : 1) || ((b.tgl || '') < (a.tgl || '') ? -1 : 1));
+        wrap.innerHTML = peng.map(p => { const pen = p.pri === 'Penting', t = tglP(p.tgl);
+            return `<article class="s1-ann ${pen ? 'pen' : ''}"><div class="s1-ann-ic"><i class="fa-solid ${pen ? 'fa-triangle-exclamation' : 'fa-bullhorn'}"></i></div>
+ <div class="min-w-0"><div class="flex flex-wrap items-center gap-2 mb-1"><span class="s1-ann-b">${pen ? 'PENTING' : 'Pengumuman'}</span>${t ? '<span class="text-[11px] font-bold text-earth-brown">' + t.d + ' ' + BLN[t.m - 1] + ' ' + t.y + '</span>' : ''}</div>
+ <h4 class="font-extrabold text-deep-green text-sm md:text-base leading-snug">${esc(p.t)}</h4><p class="text-xs md:text-sm text-earth-brown font-medium leading-relaxed">${esc(p.isi)}</p></div></article>`; }).join('');
+    }
+    const st = document.createElement('style');
+    st.textContent = '.s1-ann{display:flex;gap:.9rem;padding:1rem;border-radius:16px;background:linear-gradient(100deg,#F3F7EA,#fff 85%);border:1px solid #D6E4BB;border-left:6px solid #7C9246}.s1-ann.pen{background:linear-gradient(100deg,#FFF1CC,#fff 90%);border:2px solid #F3A94B;border-left:8px solid #E08A00;box-shadow:0 8px 18px -8px rgba(224,138,0,.55)}.s1-ann-ic{width:2.8rem;height:2.8rem;border-radius:14px;background:#D6E4BB;color:#1E4620;display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0}.s1-ann.pen .s1-ann-ic{background:#F3A94B;color:#fff}.s1-ann-b{padding:.1rem .6rem;border-radius:9999px;font-size:.7rem;font-weight:900;background:#EBF2DF;color:#1E4620;border:1px solid #7C9246}.s1-ann.pen .s1-ann-b{background:#E08A00;color:#fff;border-color:#B36B00}';
+    document.head.appendChild(st);
+    const mulai = () => { try { render(); } catch (e) { console.error(e); } };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mulai); else mulai();
+    GPData.watch('konten', mulai); GPData.watch('posyandu', mulai);
+})();
+</script>
+<script id="s1-data">
+/* S1 (lanjutan): Sasaran membaca GPData warga, kunjungan, usulan, setting.
+   Mode contoh: bila GPData kunci "warga" kosong, data contoh bawaan tetap dipakai (untuk uji). */
+(function () {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"'`]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c]));
+    const arr = k => { const d = GPData.get(k, []); return Array.isArray(d) ? d : []; };
+    const norm = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    const clean = (s, n) => String(s || '').replace(/[\u0000-\u001F\u007F-\u009F]/g, ' ').replace(/<[^>]*>?|[<>`]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+    const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const BLN3 = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const p2 = n => String(n).padStart(2, '0');
+    const mKey = d => d.getFullYear() + '-' + p2(d.getMonth() + 1);
+    const isoHariIni = () => { const d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+    const wargaAda = () => arr('warga').length > 0;
+
+    /* ---------- umur & kategori (aturan 2.1, sama dengan Karta) ---------- */
+    function umurBln(tgl, now) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(tgl || ''); if (!m) return null;
+        const d = new Date(+m[1], +m[2] - 1, +m[3]); if (isNaN(d)) return null;
+        let b = (now.getFullYear() - d.getFullYear()) * 12 + now.getMonth() - d.getMonth();
+        if (now.getDate() < d.getDate()) b--;
+        return b < 0 ? null : b;
+    }
+    function katOtomatis(b) { if (b === null) return ''; if (b <= 60) return 'Balita'; const th = Math.floor(b / 12); if (th >= 60) return 'Lansia'; if (th >= 19) return 'Usia Produktif'; if (th >= 10) return 'Remaja'; return ''; }
+    function usiaTeks(b) { if (b === null) return '-'; if (b < 24) return b + ' Bulan'; const th = Math.floor(b / 12), bl = b % 12; return b <= 60 ? th + ' Tahun' + (bl ? ' ' + bl + ' Bulan' : '') : th + ' Tahun'; }
+    function katAnggota(m, now) { const o = katOtomatis(umurBln(m.tglLahir, now)); return m.kategoriManual ? (m.kategori || '') : (o || m.kategori || ''); }
+    function tglFmt(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? (+m[3]) + ' ' + BLN[+m[2] - 1] + ' ' + m[1] : '-'; }
+    function grupKat(k) { k = String(k || '').toLowerCase(); if (/balita/.test(k)) return 'balita'; if (/remaja/.test(k)) return 'remaja'; if (/hamil|menyusui/.test(k)) return 'bumil'; if (/produktif/.test(k)) return 'produktif'; if (/lansia/.test(k)) return 'lansia'; return 'lain'; }
+
+    /* ---------- warga + kunjungan -> objek keluarga yang dipakai tampilan ---------- */
+    /* ---------- persetujuan Admin: salinan aturan GPKonfirmasi di Web Admin (ksKey + ksRowSt) ---------- */
+    function statusAdmin(r) {
+        const o = GPData.get('konfirmasi', {}), S = o && typeof o === 'object' && o.sesi && typeof o.sesi === 'object' ? o.sesi : {};
+        const iso = (/^\d{4}-\d{2}-\d{2}/.exec(String(r.tgl || '')) || [''])[0], khusus = r.jenis === 'khusus';
+        const kunci = [String(r.posyandu || '-'), iso, khusus ? 'khusus' : 'rutin', khusus ? String(r.acara || '') : ''].map(x => String(x).replace(/\|/g, '/').trim()).join('|');
+        const d = Object.prototype.hasOwnProperty.call(S, kunci) ? S[kunci] : null;
+        if (!d) return 'belum';
+        if (d.status === 'ditolak') return 'ditolak';
+        if (d.status !== 'disetujui') return 'belum';
+        if (String(r.waktu || '') > String(d.waktu || '')) return 'berubah';
+        return d.kecuali && Object.prototype.hasOwnProperty.call(d.kecuali, String(r.kk || '')) ? 'dikecualikan' : 'disetujui';
+    }
+    function labelStatus(r) {
+        if (!r) return null;
+        const s = statusAdmin(r);
+        if (s === 'disetujui') return { ok: true, teks: 'Terkonfirmasi' };
+        if (s === 'ditolak' || s === 'dikecualikan') return { ok: false, tolak: true, teks: 'Belum disetujui Admin', hint: 'Admin belum menyetujui hasil ini. Tanyakan ke kader atau bidan posyandu.' };
+        return { ok: false, teks: 'Menunggu persetujuan Admin', hint: 'Hasil ini sudah dicatat kader, tetapi belum disetujui Admin. Tanyakan ke kader atau bidan bila ada yang kurang jelas.' };
+    }
+    function terbaru(L) { return L.slice().sort((a, b) => String(b.tgl).localeCompare(String(a.tgl)) || String(b.waktu || '').localeCompare(String(a.waktu || '')))[0]; }
+    function bangun(w) {
+        const now = new Date(), kunj = arr('kunjungan').filter(r => r && (r.kk === w.id || (w.idLama && r.kk === w.idLama)));
+        const adaAid = (w.anggota || []).some(m => m && m.aid);
+        const aktif = []; (w.anggota || []).forEach((m, i) => { if (m && !m.arsip) aktif.push({ m, i }); });
+        const anggota = aktif.map(({ m, i }) => {
+            // aid = ID permanen dari Karta; nomor urut hanya cadangan untuk data lama
+            const urut = 'A' + (i + 1), id = m.aid || (adaAid ? 'N' + (i + 1) : urut), b = umurBln(m.tglLahir, now), kat = katAnggota(m, now);
+            const mine = kunj.filter(r => r.hadir !== false && (m.aid && r.aid ? r.aid === m.aid : r.nama ? norm(r.nama) === norm(m.nama) : r.anggotaId === (m.aid || urut)));
+            const last = mine.length ? terbaru(mine) : null;
+            return { id, nama: m.nama || '-', peran: m.hubungan || 'Anggota', kategori: kat || 'Belum dikategorikan', usiaDetail: usiaTeks(b), namaOrtu: m.namaOrtu || '',
+                tglTerakhir: last ? tglFmt(last.tgl) : 'Belum ada pemeriksaan', hasilDetail: last && last.hasil ? Object.assign({}, last.hasil) : {},
+                keteranganBidan: last && last.catatan ? last.catatan : 'Belum ada catatan dari kader.',
+                statusLabel: labelStatus(last), _last: last, _kunj: mine };
+        });
+        const kep = aktif.find(x => /kepala/i.test(x.m.hubungan || ''));
+        const kehadiran = [], label = [], absen = arr('kehadiran').filter(x => x && x.kk === w.id);
+        for (let k = 2; k >= 0; k--) {
+            const key = mKey(new Date(now.getFullYear(), now.getMonth() - k, 1));
+            label.push(BLN[+key.slice(5) - 1] + ' ' + key.slice(0, 4));
+            const hadir = anggota.filter(a => a._kunj.some(r => String(r.tgl).slice(0, 7) === key)).length;
+            let v = anggota.length ? Math.round(hadir / anggota.length * 100) : 0;
+            if (v === 0 && absen.some(x => String(x.tgl).slice(0, 7) === key)) v = 100;
+            kehadiran.push(v);
+        }
+        return { pin: w.pin, kepalaKeluarga: String(w.kk || (kep && kep.m.nama) || '-'), rt: esc(w.rt), rw: esc(w.rw), dusun: esc(w.dusun || '-'),
+            isConfirmedAdmin: true, kehadiranData: kehadiran, kehadiranLabel: label, anggota };
+    }
+    const getAsli = window.getKeluarga;
+    window.getKeluarga = function (k) {
+        if (!wargaAda()) return (window.GPServer && GPServer.aktif()) ? null : getAsli(k);
+        const key = String(k || '').trim().toUpperCase();
+        const w = arr('warga').find(x => x && !x.arsip && String(x.id).toUpperCase() === key);
+        return w ? bangun(w) : null;
+    };
+    /* ID kanonik: login boleh huruf kecil, tetapi data selalu memakai ID asli warga */
+    const kanon = k => { const w = arr('warga').find(x => x && String(x.id).toUpperCase() === String(k || '').trim().toUpperCase()); return w ? w.id : k; };
+    window.s1SimpanPin = function (id, pin) {
+        if (window.GPServer && GPServer.aktif()) return;   // mode server: PIN hanya di server
+        if (!wargaAda()) return; id = kanon(id);
+        const L = arr('warga'), i = L.findIndex(x => x && x.id === id); if (i < 0) return;
+        L[i].pin = pin; delete L[i].pinPerluReset; L[i].updatedAt = isoHariIni();
+        if (GPData.set('warga', L) !== false) GPData.log({ aksi: 'pin_ganti_sasaran', kk: id, oleh: 'sasaran' });
+    };
+
+    /* ---------- ringkasan catatan khusus + status usulan (di bawah kartu anggota) ---------- */
+    const FLAG = { tensi_tinggi: 'Tekanan darah tinggi', gula_tinggi: 'Gula darah tinggi', kolesterol_tinggi: 'Kolesterol tinggi', asam_urat_tinggi: 'Asam urat tinggi', hb_rendah: 'Hb rendah (anemia)', kek: 'Lingkar lengan rendah (risiko KEK)', stunting: 'Indikasi stunting (TB/U)', wasting: 'Gizi kurang / buruk (BB/TB)' };
+    function flagLabel(k, hasil) {
+        if (k === 'status_2t_o_b') { const c = String((hasil && hasil.statusGizi) || '').toUpperCase(); return 'Penimbangan: ' + (STATUS_GIZI[c] || c || '-'); }
+        return FLAG[k] || String(k);
+    }
+    function ringkasanHtml(fd) {
+        const per = fd.anggota.filter(a => a._last && Array.isArray(a._last.flags) && a._last.flags.length);
+        const isi = per.length ? per.map(a => `<div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5 space-y-1.5">
+                <p class="font-extrabold text-sm text-deep-green">${esc(a.nama)} <span class="text-[11px] font-semibold text-earth-brown">· ${esc(a.tglTerakhir)}</span>${a.statusLabel && !a.statusLabel.ok ? ` <span class="inline-block px-2 py-0.5 rounded-full bg-white border ${a.statusLabel.tolak ? 'border-rose-300 text-rose-800' : 'border-amber-300 text-amber-800'} text-[10px] font-extrabold" title="${esc(a.statusLabel.hint || '')}">${esc(a.statusLabel.teks)}</span>` : ''}</p>
+                ${a.statusLabel && a.statusLabel.hint ? `<p class="text-[11px] font-semibold ${a.statusLabel.tolak ? 'text-rose-800' : 'text-amber-900'}"><i class="fa-solid fa-circle-info mr-1"></i>${esc(a.statusLabel.hint)}</p>` : ''}
+                <ul class="text-xs text-amber-900 font-bold space-y-0.5">${a._last.flags.map(k => `<li><i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1.5"></i>${esc(flagLabel(k, a._last.hasil))}</li>`).join('')}</ul>
+                ${a._last.catatan ? `<p class="text-xs text-earth-brown font-medium leading-relaxed"><b>Catatan kader:</b> ${esc(a._last.catatan)}</p>` : ''}
+            </div>`).join('')
+            : '<div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs font-bold text-emerald-800"><i class="fa-solid fa-circle-check mr-1.5"></i>Tidak ada temuan khusus pada pemeriksaan terakhir anggota keluarga Anda.</div>';
+        return `<div class="rounded-3xl bg-white border border-amber-200 shadow-md overflow-hidden">
+            <div class="p-5 bg-gradient-to-r from-amber-50 to-white border-b border-amber-100"><h3 class="font-extrabold text-deep-green text-base md:text-lg leading-tight"><i class="fa-solid fa-clipboard-list text-amber-600 mr-2"></i>Ringkasan Catatan Khusus Keluarga</h3>
+            <p class="text-[11px] text-earth-brown font-medium mt-1">Temuan otomatis dan catatan kader dari pemeriksaan terakhir. Hanya milik keluarga Anda.</p></div>
+            <div class="p-4 md:p-5 space-y-3">${isi}</div></div>`;
+    }
+    function statusUsulan(u) {
+        if (u.status === 'diterapkan') return ['Sudah diterapkan di data kartu', 'emerald'];
+        if (u.status === 'ditolak') return ['Ditolak' + (u.catatan ? ': ' + u.catatan : ''), 'rose'];
+        if (u.konfirmasiAdmin) return ['Disetujui Admin, menunggu petugas', 'sky'];
+        if (u.konfirmasiKader) return ['Disetujui Kader, menunggu Admin', 'amber'];
+        return ['Menunggu Kader', 'amber'];
+    }
+    function usulanHtml() {
+        const kk = kanon(currentKKNumber), L = arr('usulan').filter(u => u && u.kk === kk);
+        if (!L.length) return '';
+        return `<div class="rounded-3xl bg-white border border-sky-200 shadow-md overflow-hidden">
+            <div class="p-5 bg-gradient-to-r from-sky-50 to-white border-b border-sky-100"><h3 class="font-extrabold text-deep-green text-base md:text-lg leading-tight"><i class="fa-solid fa-paper-plane text-sky-600 mr-2"></i>Status Usulan Saya</h3></div>
+            <div class="p-4 md:p-5 space-y-2.5">${L.map(u => { const s = statusUsulan(u); return `<div class="rounded-2xl border border-${s[1]}-200 bg-${s[1]}-50/60 p-3 text-xs space-y-0.5">
+                <p class="font-extrabold text-deep-green">${esc(u.jenis)}: ${esc(u.nama)}</p>
+                <p class="text-earth-brown font-medium">Dikirim ${esc(u.tgl)} · <b class="text-${s[1]}-800">${esc(s[0])}</b></p></div>`; }).join('')}</div></div>`;
+    }
+    let fdTerakhir = null;
+    function renderExtra() {
+        const c = $('family-cards-container'); if (!c) return;
+        let w = $('s1-extra'); if (w) w.remove();
+        if (!isUserLoggedIn || !fdTerakhir) return;
+        w = document.createElement('div'); w.id = 's1-extra'; w.className = 'mt-6 space-y-5';
+        w.innerHTML = ringkasanHtml(fdTerakhir) + usulanHtml();
+        c.insertAdjacentElement('afterend', w);
+    }
+    const renderAsli = window.renderFamilyCards;
+    window.renderFamilyCards = function (fd) {
+        renderAsli(fd); fdTerakhir = fd; renderExtra();
+        // data nyata: yang terverifikasi hanya akses (ID kartu + PIN), bukan hasil pemeriksaan
+        [['s1-badge-hero', 'Terverifikasi Bidan Desa'], ['s1-badge-profil', 'Terverifikasi Bidan Desa & Sistem ILP']].forEach(([id, contoh]) => { const e = $(id); if (e) e.textContent = wargaAda() ? 'Akses terverifikasi dengan PIN' : contoh; });
+    };
+    /* keputusan Admin atau data pemeriksaan berubah: kartu keluarga yang sedang dibuka disegarkan */
+    const segarKartu = () => { try { if (!isUserLoggedIn || !wargaAda()) return; const fd = getKeluarga(currentKKNumber); if (fd) window.renderFamilyCards(fd); } catch (e) { console.error(e); } };
+    ['konfirmasi', 'kunjungan'].forEach(k => GPData.watch(k, segarKartu));
+    const logoutAsli = window.executeLogout;
+    window.executeLogout = function () { fdTerakhir = null; const w = $('s1-extra'); if (w) w.remove(); return logoutAsli.apply(this, arguments); };
+
+    /* ---------- usulan tambah/hapus anggota -> GPData "usulan" ---------- */
+    window.s1UsulanJenis = function () {
+        const j = $('usulan-jenis').value, ex = $('s1-usulan-extra'), n = $('usulan-nama');
+        if (ex) ex.classList.toggle('hidden', j !== 'tambah');
+        if (n) { if (j === 'hapus') n.setAttribute('list', 's1-usulan-daftar'); else n.removeAttribute('list'); }
+    };
+    const bukaAsli = window.openModalUsulan;
+    window.openModalUsulan = function () {
+        let dl = $('s1-usulan-daftar'); if (!dl) { dl = document.createElement('datalist'); dl.id = 's1-usulan-daftar'; document.body.appendChild(dl); }
+        dl.innerHTML = ''; const fd = getKeluarga(currentKKNumber);
+        if (fd) fd.anggota.forEach(a => { const o = document.createElement('option'); o.value = a.nama; dl.appendChild(o); });
+        bukaAsli(); s1UsulanJenis();
+    };
+    window.s1KirimUsulan = function (event) {
+        event.preventDefault();
+        if (!isUserLoggedIn || !currentKKNumber) { alert('Silakan login dengan Barcode & PIN terlebih dahulu.'); return; }
+        const aksi = $('usulan-jenis').value === 'hapus' ? 'hapus' : 'tambah', nama = clean($('usulan-nama').value, 60), alasan = clean($('usulan-alasan').value, 200);
+        if (!nama || !alasan) { alert('Nama dan alasan wajib diisi.'); return; }
+        const fd = getKeluarga(currentKKNumber); if (!fd) { alert('Data keluarga tidak ditemukan. Silakan login ulang.'); return; }
+        const kk = kanon(currentKKNumber), L = arr('usulan');
+        if (L.some(u => u && u.kk === kk && u.aksi === aksi && norm(u.nama) === norm(nama) && u.status !== 'diterapkan' && u.status !== 'ditolak')) { alert('Usulan yang sama masih menunggu diproses.'); return; }
+        const now = new Date(), item = { id: 'USL-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), tgl: now.getDate() + ' ' + BLN3[now.getMonth()] + ' ' + now.getFullYear(), tglISO: isoHariIni(),
+            nama, kategori: '', jenis: aksi === 'hapus' ? 'Hapus Anggota (Meninggal/Pindah)' : 'Tambah Anggota (Kelahiran/Pindah)', alasan,
+            konfirmasiKader: false, konfirmasiAdmin: false, status: 'menunggu', kk, aksi, dari: 'sasaran' };
+        if (aksi === 'hapus') {
+            const a = fd.anggota.find(x => norm(clean(x.nama, 60)) === norm(nama));
+            if (!a) { alert('Pilih nama anggota yang terdaftar di keluarga Anda (muncul di daftar saat mengetik).'); return; }
+            if (/kepala/i.test(a.peran)) { alert('Kepala keluarga tidak bisa dihapus lewat usulan. Hubungi petugas Posyandu.'); return; }
+            item.nama = a.nama; item.kategori = a.kategori === 'Belum dikategorikan' ? '' : a.kategori;
+        } else {
+            const hub = $('s1-usulan-hub').value, lahir = $('s1-usulan-lahir').value, jk = $('s1-usulan-jk').value;
+            if (hub) item.hubungan = hub;
+            if (lahir) {
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(lahir) || lahir > isoHariIni()) { alert('Tanggal lahir tidak valid.'); return; }
+                item.tglLahir = lahir; item.kategori = katOtomatis(umurBln(lahir, now));
+            }
+            if (jk === 'L' || jk === 'P') item.jk = jk;
+        }
+        L.unshift(item);
+        if (GPData.set('usulan', L) === false) { alert('Usulan gagal disimpan (penyimpanan browser penuh).'); return; }
+        GPData.log({ aksi: 'usulan_kirim', kk, jenis: aksi, oleh: 'sasaran' });
+        event.target.reset(); closeModalUsulan(); renderExtra();
+        alert('📩 Usulan berhasil dikirim. Pantau statusnya di bagian "Status Usulan Saya".');
+    };
+
+    /* kolom tambahan di formulir usulan */
+    (function () {
+        const ta = $('usulan-alasan'); if (!ta) return;
+        const blok = document.createElement('div'); blok.id = 's1-usulan-extra';
+        const cls = 'w-full p-2.5 bg-white rounded-xl border border-olive-green/20 focus:outline-none focus:ring-2 focus:ring-olive-green';
+        blok.className = 'space-y-3';
+        blok.innerHTML = `<div><label class="block mb-1">Hubungan dengan Kepala Keluarga (opsional):</label><select id="s1-usulan-hub" class="${cls}"><option value="">- Pilih -</option>${['Anak', 'Istri', 'Kakek', 'Nenek', 'Saudara', 'Paman', 'Bibi'].map(x => `<option>${x}</option>`).join('')}</select></div>
+            <div class="grid grid-cols-2 gap-3"><div><label class="block mb-1">Tanggal Lahir (opsional):</label><input type="date" id="s1-usulan-lahir" class="${cls}"></div>
+            <div><label class="block mb-1">Jenis Kelamin:</label><select id="s1-usulan-jk" class="${cls}"><option value="">-</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div></div>`;
+        ta.parentElement.insertAdjacentElement('beforebegin', blok);
+        const sel = $('usulan-jenis'); if (sel) sel.setAttribute('onchange', 's1UsulanJenis()');
+    })();
+
+    /* ---------- jawaban jadwal untuk chatbot: hanya dari jadwal Admin (konten), tanpa tanggal karangan ---------- */
+    function jawabJadwal(tanya) {
+        const kon = GPData.get('konten', {}) || {}, d = new Date(), kini = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+        const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], BL = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        const depan = L => (Array.isArray(L) ? L : []).filter(x => x && x.aktif !== false && /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(x.tgl || '') && x.tgl >= kini)
+            .sort((a, b) => (a.tgl + (a.jam || '')) < (b.tgl + (b.jam || '')) ? -1 : 1);
+        const q = String(tanya || '').toLowerCase().replace(/vitamin a\b|protein hewani/g, '');
+        const nama = [...new Set(depan(kon.jadwalRutin).concat(depan(kon.jadwalKhusus)).map(x => x.pos).concat(khDaftarPosyandu()))]
+            .filter(n => n && String(n).indexOf('Acara') !== 0).find(n => q.includes(String(n).toLowerCase().replace(/^posyandu\s+/, '')));
+        const baris = (x, judul) => { const [y, m, h] = x.tgl.split('-').map(Number), isi = v => v && v !== '-';
+            return '<br>• <strong>' + esc(judul) + '</strong>: ' + HARI[new Date(y, m - 1, h).getDay()] + ', ' + h + ' ' + BL[m - 1] + ' ' + y + (x.tgl === kini ? ' (hari ini)' : '') + (isi(x.jam) ? ', jam ' + esc(x.jam) : '') + (isi(x.tmp) ? ', di ' + esc(x.tmp) : ''); };
+        let rutin = depan(kon.jadwalRutin);
+        if (nama) rutin = rutin.filter(x => x.pos === nama).slice(0, 3);
+        else { const sudah = new Set(); rutin = rutin.filter(x => !sudah.has(x.pos) && sudah.add(x.pos)).slice(0, 6); }   // terdekat tiap posyandu
+        const khusus = depan(kon.jadwalKhusus).filter(x => !nama || x.pos === nama || String(x.pos || '').indexOf('Acara') === 0).slice(0, 2);
+        let t = rutin.length ? '📅 <strong>Jadwal Posyandu Rutin terdekat' + (nama ? '' : ' tiap posyandu') + ':</strong>' + rutin.map(x => baris(x, x.pos || 'Posyandu')).join('')
+            : '📅 Belum ada jadwal rutin mendatang' + (nama ? ' untuk ' + esc(nama) : '') + ' dari Admin.';
+        if (khusus.length) t += '<br><br>⭐ <strong>Acara khusus:</strong>' + khusus.map(x => baris(x, (x.acara || 'Acara Khusus') + (x.pos && String(x.pos).indexOf('Acara') !== 0 ? ' (' + x.pos + ')' : ''))).join('');
+        return t + '<br><br>' + (rutin.length || khusus.length ? 'Pastikan memilih posyandu Anda sendiri. ' : '') + 'Untuk memastikan, tanyakan kepada Kader.';
+    }
+    window.s1JawabJadwal = jawabJadwal;
+
+    /* ---------- grafik kehadiran dari data kunjungan ---------- */
+    const adaData = () => arr('kunjungan').length > 0;
+    const lastDay = key => { const [y, m] = key.split('-').map(Number); return key + '-' + p2(new Date(y, m, 0).getDate()); };
+    function bulan12() { const n = new Date(), o = []; for (let i = 11; i >= 0; i--) { const d = new Date(n.getFullYear(), n.getMonth() - i, 1); o.push({ key: mKey(d), l: BLN3[d.getMonth()] + ' ' + d.getFullYear() }); } return o; }
+    function modeChart(persen) {
+        const ch = kehadiranChartInstance; if (!ch) return;
+        const y = ch.options.scales.y, tt = ch.options.plugins.tooltip.callbacks;
+        delete y.max; y.min = 0; y.ticks.precision = 0;
+        y.ticks.callback = persen ? v => v + '%' : v => (Number.isInteger(v) ? v : '');
+        tt.label = persen ? c => `Kehadiran: ${c.raw}%` : c => `${c.raw} orang hadir`;
+    }
+    function catatan(teks) {
+        let n = $('s1-kh-note');
+        if (!n) { const e = $('chart-empty'); if (!e || !e.parentElement) return; n = document.createElement('p'); n.id = 's1-kh-note'; n.className = 'text-center text-[11px] text-earth-brown font-medium'; e.parentElement.insertAdjacentElement('afterend', n); }
+        n.textContent = teks;
+    }
+    function basis(S, pid, sas) {
+        if (S.dasar === 'target') {
+            if (sas !== 'semua') return null;
+            const t = S.target || {};
+            if (pid !== 'semua') return +t[pid] > 0 ? +t[pid] : null;
+            const v = khDaftarPosyandu().map(n => +t[n]).filter(x => x > 0); return v.length ? v.reduce((a, b) => a + b, 0) : null;
+        }
+        const now = new Date(); let n = 0;
+        arr('warga').forEach(w => { if (!w || w.arsip || (pid !== 'semua' && w.posyandu !== pid)) return; (w.anggota || []).forEach(m => { if (m && !m.arsip && (sas === 'semua' || grupKat(katAnggota(m, now)) === sas)) n++; }); });
+        return n > 0 ? n : null;
+    }
+    window.applyKhFilter = function (src) {
+        if (!$('filter-dari')) return;
+        const ms = bulan12(), awalR = ms[0].key + '-01', akhirR = lastDay(ms[11].key), curKey = mKey(new Date());
+        ['filter-dari', 'filter-sampai'].forEach(id => { $(id).min = awalR; $(id).max = akhirR; });
+        if (!window.__s1KhInit) { window.__s1KhInit = true; $('filter-dari').value = awalR; $('filter-sampai').value = akhirR; }
+        let dari = $('filter-dari').value || awalR, sampai = $('filter-sampai').value || akhirR;
+        if (dari < awalR) dari = awalR; if (sampai > akhirR) sampai = akhirR;
+        if (dari > sampai) { if (src === 'dari') sampai = dari; else dari = sampai; }
+        $('filter-dari').value = dari; $('filter-sampai').value = sampai;
+        const sas = $('filter-sasaran').value, pid = $('filter-posyandu').value;
+        const kunj = arr('kunjungan').filter(r => r && r.tgl && r.hadir !== false), ada = new Set(kunj.map(r => String(r.tgl).slice(0, 7))), cnt = {};
+        kunj.forEach(r => { if ((sas !== 'semua' && grupKat(r.kategori) !== sas) || (pid !== 'semua' && r.posyandu !== pid)) return; const mk = String(r.tgl).slice(0, 7); (cnt[mk] = cnt[mk] || new Set()).add(r.kk + '|' + (r.aid || r.anggotaId || r.nama)); });
+        const S = (GPData.get('setting', {}) || {}).grafik || {}; let persen = !!S.persen, dasar = null;
+        if (persen) { dasar = basis(S, pid, sas); if (dasar === null) persen = false; }
+        const rows = ms.filter(m => lastDay(m.key) >= dari && m.key + '-01' <= sampai).map(m => ({ l: m.l + (m.key === curKey ? '*' : ''), v: ada.has(m.key) ? (persen ? Math.round((cnt[m.key] || new Set()).size / dasar * 100) : (cnt[m.key] || new Set()).size) : null }));
+        const idx = khDaftarPosyandu().indexOf(pid), warna = idx >= 0 ? KH_WARNA[idx % KH_WARNA.length] : '#1E4620';
+        modeChart(persen);
+        if (kehadiranChartInstance) {
+            const ds = kehadiranChartInstance.data.datasets[0];
+            kehadiranChartInstance.data.labels = rows.map(r => r.l); ds.data = rows.map(r => r.v);
+            ds.label = (persen ? 'Kehadiran ' : 'Jumlah hadir ') + (idx >= 0 ? pid : 'Semua Posyandu') + ' — ' + $('filter-sasaran').selectedOptions[0].text + (persen ? ' (%)' : ' (orang)');
+            ds.borderColor = warna; ds.backgroundColor = khRgba(warna, 0.14); ds.pointBackgroundColor = warna; ds.spanGaps = false;
+            kehadiranChartInstance.update();
+        }
+        const v = rows.filter(r => r.v !== null).map(r => r.v), u = persen ? '%' : ' orang';
+        $('chart-empty').textContent = adaData() ? 'Tidak ada data pada rentang tanggal ini. Silakan ubah tanggal.' : 'Belum ada data kehadiran. Grafik akan terisi setelah Kader menyimpan hasil pemeriksaan.';
+        $('chart-empty').classList.toggle('hidden', v.length > 0);
+        $('st-avg').textContent = v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) + u : '-';
+        $('st-max').textContent = v.length ? Math.max(...v) + u : '-';
+        $('st-last').textContent = v.length ? v[v.length - 1] + u : '-';
+        catatan(persen ? 'Persentase terhadap ' + (S.dasar === 'target' ? 'target manual' : 'jumlah sasaran terdaftar') + '. * = bulan berjalan; bulan tanpa data dikosongkan.'
+            : 'Jumlah orang yang hadir dan diperiksa per bulan, dihitung sekali per orang per bulan (data kunjungan dari Kader). * = bulan berjalan; bulan tanpa data dikosongkan.' + (S.persen ? ' Persentase belum bisa dihitung untuk pilihan filter ini.' : ''));
+    };
+    window.resetKhFilter = function () {
+        const ms = bulan12(); $('filter-dari').value = ms[0].key + '-01'; $('filter-sampai').value = lastDay(ms[11].key);
+        $('filter-posyandu').value = 'semua'; $('filter-sasaran').value = 'semua'; applyKhFilter();
+    };
+    const segar = () => { try { khIsiPosyandu(); applyKhFilter(); } catch (e) { console.error(e); } };
+    ['kunjungan', 'setting', 'warga', 'posyandu'].forEach(k => GPData.watch(k, segar));
+    GPData.watch('usulan', () => { try { renderExtra(); } catch (e) { console.error(e); } });
+    GPData.watch('warga', () => { try { if (isUserLoggedIn && !getKeluarga(currentKKNumber)) executeLogout(); } catch (e) { console.error(e); } });
+})();
+</script>
+<script>
+/* B3: mode server — keluarga harus masuk lewat server; sisa sesi/data keluarga lain dibuang saat halaman dimuat */
+try {
+    if (window.GPServer && GPServer.aktif()) {
+        GPServer.bersihkanSesiKeluarga(() => isUserLoggedIn);
+        const p = document.getElementById('input-pin-manual'); if (p) { p.maxLength = 6; p.inputMode = 'numeric'; p.placeholder = 'PIN 6 angka'; }
+        const l = document.getElementById('lbl-pin'); if (l) l.textContent = 'PIN Sasaran (6 angka):';
+        GPData.sync.on('auth', () => { if (isUserLoggedIn) { executeLogout(); alert('Sesi berakhir. Silakan masuk lagi.'); } });
+    } else { const g = document.getElementById('gps-link'); if (g) g.classList.remove('hidden'); }
+} catch (e) { console.error(e); }
 </script>
 </body>
     </html>
