@@ -12,6 +12,8 @@
     <!-- Favicon Logo Tab Browser (Disamakan dengan WEB UTAMA V6) -->
     <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1r5Z3o71WH4mpF5qn1Dfeav_V7qNnYldv">
 
+	<meta name="google-site-verification" content="WVoZj9em7ndefkZ3E5eveeaL0rqfY1L3s3ApnpDiyss" />
+
     <!-- Tailwind CSS CDN -->
     
     <!-- 1. Letakkan Skrip Pengamanan di Bagian Sini (Head) -->
@@ -673,6 +675,15 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
 #print-report .pr-wm img{display:block;width:74%;max-height:72%;object-fit:contain}
 #wm-row.wm-locked{opacity:.9;cursor:not-allowed}
 #wm-row input:disabled{cursor:not-allowed}
+</style>
+<style id="gp-layout-lebar">
+/* TATA LETAK LEBAR: semua web memakai lebar & jarak tepi yang sama (maks 1920 px), tanpa ruang kosong kiri-kanan */
+:root{--gp-gutter-w:clamp(.75rem,2.2vw,2.25rem)}
+html body .max-w-7xl{max-width:1920px!important}
+html body main.max-w-7xl{padding-left:var(--gp-gutter-w)!important;padding-right:var(--gp-gutter-w)!important}
+/* kotak notifikasi tersembunyi: benar-benar di luar layar & tidak tampak (tidak menyisakan tepi putih) */
+#toast-notification.translate-x-full{transform:translateX(calc(100% + 3rem))!important;visibility:hidden;opacity:0;pointer-events:none;transition:transform .3s ease,opacity .3s ease,visibility 0s linear .3s}
+#toast-notification:not(.translate-x-full){visibility:visible;opacity:1;transition:transform .3s ease,opacity .3s ease}
 </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased bg-[#FAF7F0] pb-20 md:pb-16">
@@ -1838,37 +1849,43 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                 </div>
 
                 <div id="barcode-scan-tab" class="space-y-3 text-center py-2">
-                    <div class="w-48 h-48 mx-auto rounded-2xl bg-black/80 text-white flex flex-col items-center justify-center relative overflow-hidden border-2 border-olive-green shadow-inner">
-                        <i class="fa-solid fa-qrcode text-5xl text-soft-green animate-pulse"></i>
-                        <span class="text-[11px] mt-2 text-soft-green font-bold">Kamera Barcode Aktif...</span>
-                        <div class="absolute inset-x-0 top-1/2 h-0.5 bg-red-500 shadow-md animate-ping"></div>
+                    <div class="w-full max-w-[18rem] aspect-square mx-auto rounded-2xl bg-black text-white relative overflow-hidden border-2 border-olive-green shadow-inner">
+                        <video id="sas-video" playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>
+                        <div id="sas-video-ph" class="absolute inset-0 flex flex-col items-center justify-center">
+                            <i class="fa-solid fa-qrcode text-5xl text-soft-green"></i>
+                            <span class="text-[11px] mt-2 text-soft-green font-bold">Kamera belum aktif</span>
+                        </div>
+                        <div class="absolute inset-7 border-2 border-white/70 rounded-xl pointer-events-none"></div>
                     </div>
-                    <p class="text-xs text-earth-brown font-medium">Arahkan kamera pada kode barcode kartu posyandu keluarga Anda.</p>
-                    <button onclick="simulasiScanSuccess('GP-0001')" class="btn-primary w-full py-2.5 text-xs font-bold">Simulasi Scan Barcode Berhasil</button>
+                    <p id="sas-scan-status" class="text-xs text-earth-brown font-bold min-h-[2.5em]" role="status" aria-live="polite">Arahkan kamera pada QR kartu Karta keluarga Anda.</p>
+                    <button type="button" id="sas-btn-kamera" onclick="sasMulaiKamera()" class="btn-primary w-full py-2.5 text-xs font-bold"><i class="fa-solid fa-camera mr-1"></i>Aktifkan Kamera</button>
                 </div>
 
                 <div id="barcode-upload-tab" class="hidden space-y-3 text-center py-2">
-                    <div class="border-2 border-dashed border-olive-green/40 bg-white p-6 rounded-2xl space-y-2 cursor-pointer hover:bg-soft-green/30 transition">
+                    <label id="sas-drop" for="sas-file" class="block border-2 border-dashed border-olive-green/40 bg-white p-6 rounded-2xl space-y-2 cursor-pointer hover:bg-soft-green/30 transition">
                         <i class="fa-solid fa-cloud-arrow-up text-3xl text-olive-green"></i>
-                        <p class="text-xs font-bold text-deep-green">Pilih atau Seret Foto Barcode Kartu</p>
-                        <p class="text-[10px] text-earth-brown">Format disukai: JPG, PNG, WEBP</p>
-                    </div>
-                    <button onclick="simulasiScanSuccess('GP-0001')" class="btn-primary w-full py-2.5 text-xs font-bold">Simulasi Unggah Foto Berhasil</button>
+                        <p class="text-xs font-bold text-deep-green">Pilih atau Seret Gambar Kartu Karta</p>
+                        <p class="text-[10px] text-earth-brown">Foto atau tangkapan layar kartu. Format: JPG, PNG, WEBP</p>
+                    </label>
+                    <input type="file" id="sas-file" accept="image/*" class="hidden" onchange="sasUnggah(this.files && this.files[0]); this.value=''">
+                    <p id="sas-up-status" class="text-xs text-earth-brown font-bold min-h-[1.5em]" role="status" aria-live="polite"></p>
+                    <button type="button" onclick="document.getElementById('sas-file').click()" class="btn-primary w-full py-2.5 text-xs font-bold"><i class="fa-solid fa-folder-open mr-1"></i>Pilih Gambar Kartu</button>
                 </div>
 
                 <div id="barcode-manual-tab" class="hidden space-y-3">
+                    <p id="sas-man-note" class="hidden p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800"></p>
                     <div>
                         <label class="block text-xs font-bold text-deep-green mb-1">Kode Barcode Keluarga:</label>
-                        <input type="text" id="input-barcode-manual" placeholder="Contoh: GP-0001" class="w-full p-2.5 bg-white rounded-xl border border-olive-green/30 text-xs font-extrabold focus:outline-none focus:ring-2 focus:ring-olive-green">
+                        <input type="text" id="input-barcode-manual" maxlength="24" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Contoh: GO0302-0001" class="w-full p-2.5 bg-white rounded-xl border border-olive-green/30 text-xs font-extrabold focus:outline-none focus:ring-2 focus:ring-olive-green">
                     </div>
 
                     <div>
                         <div class="flex items-center justify-between mb-1">
-                            <label id="lbl-pin" class="text-xs font-bold text-deep-green">PIN / Password Sasaran (min. 6 karakter):</label>
+                            <label id="lbl-pin" class="text-xs font-bold text-deep-green">PIN 6 digit:</label>
                             <span class="text-[10px] text-earth-brown font-bold">*Wajib Diisi</span>
                         </div>
                         <div class="relative">
-                            <input type="password" id="input-pin-manual" maxlength="20" placeholder="Masukkan PIN" autocomplete="off" class="w-full p-2.5 pr-10 bg-white rounded-xl border border-olive-green/30 text-xs font-extrabold focus:outline-none focus:ring-2 focus:ring-olive-green">
+                            <input type="password" id="input-pin-manual" maxlength="6" inputmode="numeric" pattern="[0-9]*" placeholder="6 digit PIN" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();prosesManualLogin()}" oninput="this.value=this.value.replace(/\D/g,'')" class="w-full p-2.5 pr-10 bg-white rounded-xl border border-olive-green/30 text-xs font-extrabold focus:outline-none focus:ring-2 focus:ring-olive-green">
                             <button type="button" onclick="togglePinVisibility()" class="absolute right-3 top-2.5 text-earth-brown hover:text-deep-green text-xs">
                                 <i id="pin-eye-icon" class="fa-solid fa-eye"></i>
                             </button>
@@ -2440,6 +2457,7 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
             }
 
             function closeBarcodeModal() {
+                sasBerhentiKamera();
                 document.getElementById('modal-barcode').classList.add('hidden');
             }
 
@@ -2462,7 +2480,55 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
                     document.getElementById('barcode-manual-tab').classList.remove('hidden');
                     document.getElementById('btn-modal-tab-manual').className = "w-1/3 py-2 rounded-lg bg-earth-brown text-white transition";
                 }
+                if (tabType === 'scan') sasMulaiKamera(); else sasBerhentiKamera();
             }
+
+            /* ---- masuk lewat kartu: kamera & unggah gambar memakai pembaca QR bawaan (GPQR) ---- */
+            let sasKam = null, sasTok = 0;
+            const sasEl = id => document.getElementById(id);
+            function sasBerhentiKamera() {
+                sasTok++;
+                if (sasKam) { try { sasKam.berhenti(); } catch (e) {} sasKam = null; }
+                const ph = sasEl('sas-video-ph'); if (ph) ph.classList.remove('hidden');
+            }
+            async function sasMulaiKamera() {
+                const st = sasEl('sas-scan-status'), v = sasEl('sas-video'), ph = sasEl('sas-video-ph'), tb = sasEl('sas-btn-kamera');
+                if (!st || !v) return;
+                sasBerhentiKamera(); const tok = sasTok;
+                st.textContent = 'Meminta izin kamera…'; if (tb) tb.classList.add('hidden');
+                let h;
+                try {
+                    h = await GPQR.mulaiKamera(v, txt => {
+                        const k = GPQR.kode(txt);
+                        if (!k) { st.textContent = 'QR terbaca, tetapi bukan kartu Karta. Arahkan ke QR pada kartu keluarga Anda.'; return false; }
+                        sasKodeTerbaca(k);
+                    });
+                } catch (e) { if (tok === sasTok) { st.textContent = GPQR.pesan(e); if (tb) { tb.classList.remove('hidden'); tb.innerHTML = '<i class="fa-solid fa-rotate-right mr-1"></i>Coba Lagi'; } } return; }
+                if (tok !== sasTok) { h.berhenti(); return; }       // tab sudah pindah / jendela ditutup
+                sasKam = h; if (ph) ph.classList.add('hidden');
+                st.textContent = 'Arahkan kamera pada QR kartu Karta keluarga Anda.';
+            }
+            function sasKodeTerbaca(kode) {
+                sasBerhentiKamera();
+                switchModalTab('manual');
+                sasEl('input-barcode-manual').value = kode;
+                const n = sasEl('sas-man-note'); n.textContent = 'Kartu terbaca: ' + kode + '. Masukkan PIN 6 digit lalu tekan Proses.'; n.classList.remove('hidden');
+                const p = sasEl('input-pin-manual'); if (p) { p.value = ''; try { p.focus(); } catch (e) {} }
+            }
+            let sasMembaca = false;
+            async function sasUnggah(file) {
+                const st = sasEl('sas-up-status'); if (!file || sasMembaca) return;
+                sasMembaca = true; st.className = 'text-xs text-earth-brown font-bold min-h-[1.5em]'; st.textContent = 'Membaca gambar…';
+                try { sasKodeTerbaca(await GPQR.kodeDariGambar(file)); st.textContent = ''; }
+                catch (e) { st.className = 'text-xs text-red-700 font-bold min-h-[1.5em]'; st.textContent = GPQR.pesan(e); }
+                finally { sasMembaca = false; }
+            }
+            document.addEventListener('DOMContentLoaded', () => {
+                const d = sasEl('sas-drop'); if (!d) return;
+                ['dragenter', 'dragover'].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.add('bg-soft-green/40'); }));
+                ['dragleave', 'drop'].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.remove('bg-soft-green/40'); }));
+                d.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) sasUnggah(f); });
+            });
 
             function togglePinVisibility() {
                 const pinInput = document.getElementById('input-pin-manual');
@@ -2479,15 +2545,15 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
             let sedangMasuk = false;
             async function prosesManualLogin() {
                 if (Date.now() < loginKunci) { alert(`🔒 Login dikunci sementara. Coba lagi dalam ${Math.ceil((loginKunci - Date.now()) / 1000)} detik.`); return; }
-                const barcodeVal = document.getElementById('input-barcode-manual').value.trim();
+                const barcodeVal = document.getElementById('input-barcode-manual').value.trim().toUpperCase();
                 const pinVal = document.getElementById('input-pin-manual').value.trim();
 
                 if(!barcodeVal) {
-                    alert('⚠️ Silakan masukkan kode barcode keluarga!');
+                    alert('⚠️ Silakan masukkan kode kartu keluarga (contoh: GO0302-0001)!');
                     return;
                 }
                 if(!pinVal) {
-                    alert('🔑 Silakan masukkan PIN / Password 6 Digit!');
+                    alert('🔑 Silakan masukkan PIN 6 digit!');
                     return;
                 }
 
@@ -2518,7 +2584,7 @@ input.kop-locked{background-color:#EFEDE6!important;color:#5A3B21;cursor:not-all
             }
 
             function simulasiScanSuccess(barcodeVal) {
-                if (!MODE_DEMO) { switchModalTab('manual'); document.getElementById('input-barcode-manual').value = barcodeVal; alert('🔑 Barcode terbaca. Masukkan PIN untuk melanjutkan.'); return; }
+                if (!MODE_DEMO) { sasKodeTerbaca(String(barcodeVal).toUpperCase()); return; }
                 simulasiLoginSuccess(barcodeVal);
             }
 
@@ -4860,7 +4926,7 @@ window.GPData = window.GPData || (function () {
         function kirimSemua() { if (pKirim) return pKirim; pKirim = kirimProses().then(r => { pKirim = null; return r; }, e => { pKirim = null; throw e; }); return pKirim; }
         async function kirimProses() {
             if (!aktif || !siap() || sedang) return;
-            sedang = true; gambar();
+            sedang = true; gambar(); let sudahTarik = false;
             try {
                 segera();
                 for (let guard = 0; guard < 500 && out.length; guard++) {
@@ -4868,18 +4934,23 @@ window.GPData = window.GPData || (function () {
                     for (const o of out) { const b = (o.v ? o.v.length : 0) + 120; if (batch.length && (batch.length >= C.batchOp || byte + b > C.batchByte)) break; batch.push(o); byte += b; }
                     batch.forEach(o => { inflight[o.o] = 1; });
                     let r;
-                    try { r = await panggil('push', {ops: batch.map(o => ({opId: o.o, kunci: o.k, aksi: o.a, id: o.a === 'doc' ? undefined : o.i, baseRev: o.b || 0, nilai: o.v ? JSON.parse(o.v) : null}))}); }
+                    const badan = {ops: batch.map(o => ({opId: o.o, kunci: o.k, aksi: o.a, id: o.a === 'doc' ? undefined : o.i, baseRev: o.b || 0, nilai: o.v ? JSON.parse(o.v) : null}))};
+                    if (batch.length === out.length) { const sg = cekSaring(); badan.tarik = {since, limit: LIMIT_TARIK, saring: sg}; }   // kiriman terakhir: minta data terbaru sekaligus (hemat satu permintaan)
+                    try { r = await panggil('push', badan); }
                     catch (e) { batch.forEach(o => { delete inflight[o.o]; }); if (e.jaringan) gagalJaringan(); else galat = 'Galat tak terduga'; return; }
                     batch.forEach(o => { delete inflight[o.o]; });
                     if (!r.ok) { if (authGagal(r)) return; galat = r.pesan || 'Server menolak permintaan'; backoff = Math.min(300000, (backoff || 5000) * 2); timerK = setTimeout(() => { timerK = null; kirimSemua(); }, backoff); return; }
                     hasilPush(batch, r.hasil || []); berhasil();
+                    const rt = r.tarik;
+                    if (rt && rt.ok) { gabung(rt.ubah || []); if (rt.rev > since) { since = rt.rev; mSet('since', since); } sudahTarik = !rt.lagi; } else sudahTarik = false;
                 }
                 if (logq.length) {
                     const n = logq.length;
                     try { const r = await panggil('log', {entri: logq.slice(0, 50)}); if (r.ok) { logq = logq.slice(Math.min(n, 50)); mSet('logq', logq); } else if (authGagal(r)) return; } catch (e) { if (e.jaringan) gagalJaringan(); }
                 }
             } finally { sedang = false; gambar(); }
-            if (aktif && siap() && !offline) { try { await tarik(); } catch (e) {} }
+            if (aktif && siap() && !offline) { if (!sudahTarik) { try { await tarik(); } catch (e) {} } return true; }
+            return false;
         }
 
         function hasilPush(batch, hasil) {
@@ -4912,20 +4983,30 @@ window.GPData = window.GPData || (function () {
             if (C.jendelaHari > 0) s.tglMin = new Date(Date.now() - C.jendelaHari * 86400000).toISOString().slice(0, 10);
             return Object.keys(s).length ? s : undefined;
         }
+        const LIMIT_TARIK = 1000, TERAPKAN_PER = 2000;
+        function cekSaring() {   // saring berubah -> mulai tarik dari awal
+            const sg = buatSaring(), sgs = JSON.stringify(C.saring || {}) + '|' + (C.jendelaHari || 0);
+            if (sgs !== ssig) { since = 0; ssig = sgs; mSet('ssig', ssig); mSet('since', 0); }
+            return sg;
+        }
         let pTarik = null;
         function tarik() { if (pTarik) return pTarik; pTarik = tarikProses().then(r => { pTarik = null; return r; }, e => { pTarik = null; throw e; }); return pTarik; }
         async function tarikProses() {
             if (!aktif || !siap()) return;
-            const sg = buatSaring(), sgs = JSON.stringify(C.saring || {}) + '|' + (C.jendelaHari || 0);
-            if (sgs !== ssig) { since = 0; ssig = sgs; mSet('ssig', ssig); mSet('since', 0); }
+            const sg = cekSaring();
+            // Halaman dikumpulkan dulu lalu diterapkan sekaligus (menulis ulang penyimpanan perangkat per halaman itu lambat);
+            // 'since' baru maju setelah halaman benar-benar diterapkan.
+            let kursor = since, kumpul = [];
+            const terapkan = () => { if (!kumpul.length && kursor === since) return; gabung(kumpul); kumpul = []; if (kursor > since) { since = kursor; mSet('since', since); } };
             for (let guard = 0; guard < 400; guard++) {
                 let r;
-                try { r = await panggil('pull', {since, limit: 500, saring: sg}); } catch (e) { if (e.jaringan) gagalJaringan(); gambar(); return; }
-                if (!r.ok) { if (!authGagal(r)) galat = r.pesan || 'Gagal menarik data'; gambar(); return; }
-                gabung(r.ubah || []); since = r.rev; mSet('since', since); berhasil();
+                try { r = await panggil('pull', {since: kursor, limit: LIMIT_TARIK, saring: sg}); } catch (e) { terapkan(); if (e.jaringan) gagalJaringan(); gambar(); return; }
+                if (!r.ok) { terapkan(); if (!authGagal(r)) galat = r.pesan || 'Gagal menarik data'; gambar(); return; }
+                (r.ubah || []).forEach(u => kumpul.push(u)); kursor = r.rev; berhasil();
+                if (!r.lagi || kumpul.length >= TERAPKAN_PER) terapkan();
                 if (!r.lagi) break;
             }
-            gambar();
+            terapkan(); gambar();
         }
         function gabung(ubah) {
             const per = {}; ubah.forEach(u => { const key = u.dok ? u.k : u.k; if (JENIS[key] && (C.baca.length === 0 || C.baca.indexOf(key) >= 0)) (per[key] = per[key] || []).push(u); });
@@ -4968,7 +5049,7 @@ window.GPData = window.GPData || (function () {
         // ---------- kontrol ----------
         async function sekarang() {
             if (!aktif || !siap()) { gambar(); return status(); }
-            offline = false; galat = ''; segera(); await kirimSemua(); if (!out.length) { try { await tarik(); } catch (e) {} } gambar(); return status();
+            offline = false; galat = ''; segera(); const sudah = await kirimSemua(); if (!out.length && !sudah && !offline) { try { await tarik(); } catch (e) {} } gambar(); return status();
         }
         function mulaiPeriodik() {
             if (timerP || typeof document === 'undefined') return;
@@ -4995,8 +5076,9 @@ window.GPData = window.GPData || (function () {
         }
         function masuk(token, info, kedaluwarsa) { auth = {token, info: info || null, kedaluwarsa: kedaluwarsa || 0}; mSet('auth', auth); galat = ''; gambar(); if (aktif) sekarang(); }
         function keluar() { auth = null; mSet('auth', null); mSet('since', 0); since = 0; gambar(); }
-        async function login(aksi, body) {
+        async function login(aksi, body, sebelum) {
             const r = await panggil(aksi, body);
+            if (r && r.ok && r.token && typeof sebelum === 'function') { try { sebelum(r); } catch (e) {} }   // mis. pasang saring posyandu SEBELUM unduhan pertama
             if (r && r.ok && r.token) masuk(r.token, r.akun || {kk: r.kk}, r.kedaluwarsa);
             return r;
         }
@@ -5069,6 +5151,9 @@ window.GPServer = window.GPServer || (function () {
         if (saringAkun) {   // muat ulang halaman: batasi unduhan sesuai posyandu bertugas akun (supaya penyimpanan perangkat tidak penuh)
             const a = SY().akun(); if (a && Array.isArray(a.posyandu) && a.posyandu.length) ubahKonfig({ saring: { posyandu: a.posyandu } });
         }
+        // Pemanasan: server Google "tidur" bila lama tak dipakai (permintaan pertama bisa belasan detik). Satu ping ringan saat halaman dibuka
+        // (belum masuk) membangunkannya selagi petugas mengetik ID dan sandi.
+        try { if (!SY().siap()) SY().panggil('ping', {}).catch(function () {}); } catch (e) {}
         return true;
     }
     function ubahKonfig(extra) { if (!aktif() || !SY()) return; OPT = Object.assign({}, OPT, extra || {}); SY().config(Object.assign({ url: url() }, OPT)); }
@@ -5092,10 +5177,10 @@ window.GPServer = window.GPServer || (function () {
     async function masukStaf(id, sandi, opsi) {
         opsi = opsi || {};
         if (!aktif()) return { ok: false, pesan: 'Alamat server belum diatur.' };
-        let r; try { r = await SY().login('login', { id: String(id || '').trim(), sandi: String(sandi || ''), web: W }); }
+        const pasangSaring = rr => { if (opsi.saring && rr.akun) { const p = (rr.akun.posyandu || []); if (p.length) ubahKonfig({ saring: { posyandu: p } }); else ubahKonfig({ saring: null }); } };
+        let r; try { r = await SY().login('login', { id: String(id || '').trim(), sandi: String(sandi || ''), web: W }, pasangSaring); }
         catch (e) { return { ok: false, kode: 'JARINGAN', pesan: JARINGAN + ' Masuk membutuhkan internet.' }; }
         if (!r || !r.ok) return gagal(r);
-        if (opsi.saring && r.akun) { const p = (r.akun.posyandu || []); if (p.length) ubahKonfig({ saring: { posyandu: p } }); else ubahKonfig({ saring: null }); }
         tandai(opsi.tanda === 'lokal' ? 'lokal' : 'tab', true);
         await tungguSinkron(opsi.tunggu || 30000);
         return { ok: true, akun: r.akun };
@@ -5588,6 +5673,416 @@ try {
         GPData.sync.on('auth', () => { if (isUserLoggedIn) { executeLogout(); alert('Sesi berakhir. Silakan masuk lagi.'); } });
     } else { const g = document.getElementById('gps-link'); if (g) g.classList.remove('hidden'); }
 } catch (e) { console.error(e); }
+</script>
+<script id="gp-qr">
+/* GP-QR:BEGIN  (pembaca QR mandiri Go Positif — tanpa CDN, tanpa pustaka luar)
+   GPQR.baca(imageData)            -> teks | null            (sinkron)
+   GPQR.dariGambar(file)           -> Promise<teks>          (galat: .kode = BESAR|BUKAN_GAMBAR|GAMBAR|TIDAK_ADA_QR)
+   GPQR.mulaiKamera(video, cb, o)  -> Promise<{berhenti()}>  (galat: .kode = IZIN|TIDAK_ADA_KAMERA|KAMERA)
+   GPQR.pesan(galat)               -> kalimat Indonesia
+   Mendukung QR versi 1–10 (21–57 modul), semua tingkat koreksi, rotasi, miring (perspektif), kabur ringan. */
+const GPQR = (function () {
+    'use strict';
+    // ---------- GF(256) & Reed-Solomon ----------
+    const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+    (function () { let x = 1; for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; } for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255]; })();
+    const mul = (a, b) => a && b ? EXP[LOG[a] + LOG[b]] : 0;
+    const inv = a => EXP[255 - LOG[a]];
+    function rsPulih(msg, nsym) {          // msg: array byte (data+ec), diperbaiki di tempat
+        const n = msg.length, S = new Array(nsym); let ada = false;
+        for (let j = 0; j < nsym; j++) { let s = 0; for (let i = 0; i < n; i++) s = mul(s, EXP[j]) ^ msg[i]; S[j] = s; if (s) ada = true; }
+        if (!ada) return true;
+        let C = [1], B = [1], L = 0, m = 1, b = 1;
+        for (let i = 0; i < nsym; i++) {
+            let d = S[i]; for (let j = 1; j <= L; j++) d ^= mul(C[j] || 0, S[i - j]);
+            if (d === 0) { m++; continue; }
+            const T = C.slice(), k = mul(d, inv(b));
+            while (C.length < B.length + m) C.push(0);
+            for (let j = 0; j < B.length; j++) C[j + m] ^= mul(k, B[j]);
+            if (2 * L <= i) { L = i + 1 - L; B = T; b = d; m = 1; } else m++;
+        }
+        if (L * 2 > nsym) return false;
+        const pos = [];
+        for (let idx = 0; idx < n; idx++) {
+            const xi = EXP[(255 - ((n - 1 - idx) % 255)) % 255]; let v = 0, p = 1;
+            for (let j = 0; j < C.length; j++) { v ^= mul(C[j], p); p = mul(p, xi); }
+            if (v === 0) pos.push(idx);
+        }
+        if (pos.length !== L) return false;
+        const om = new Array(nsym).fill(0);
+        for (let k = 0; k < nsym; k++) for (let j = 0; j <= k && j < C.length; j++) om[k] ^= mul(C[j], S[k - j]);
+        for (const idx of pos) {
+            const X = EXP[(n - 1 - idx) % 255], xi = inv(X), xi2 = mul(xi, xi);
+            let o = 0, p = 1; for (let j = 0; j < nsym; j++) { o ^= mul(om[j], p); p = mul(p, xi); }
+            let d = 0; p = 1; for (let j = 1; j < C.length; j += 2) { d ^= mul(C[j], p); p = mul(p, xi2); }
+            if (!d) return false;
+            msg[idx] ^= mul(mul(X, o), inv(d));
+        }
+        for (let j = 0; j < nsym; j++) { let s = 0; for (let i = 0; i < n; i++) s = mul(s, EXP[j]) ^ msg[i]; if (s) return false; }
+        return true;
+    }
+    // ---------- tabel versi 1–10: [ecPerBlok, [[jumlahBlok, dataPerBlok], ...]] urutan L,M,Q,H ----------
+    const EC = [null,
+        [[7, [[1, 19]]], [10, [[1, 16]]], [13, [[1, 13]]], [17, [[1, 9]]]],
+        [[10, [[1, 34]]], [16, [[1, 28]]], [22, [[1, 22]]], [28, [[1, 16]]]],
+        [[15, [[1, 55]]], [26, [[1, 44]]], [18, [[2, 17]]], [22, [[2, 13]]]],
+        [[20, [[1, 80]]], [18, [[2, 32]]], [26, [[2, 24]]], [16, [[4, 9]]]],
+        [[26, [[1, 108]]], [24, [[2, 43]]], [18, [[2, 15], [2, 16]]], [22, [[2, 11], [2, 12]]]],
+        [[18, [[2, 68]]], [16, [[4, 27]]], [24, [[4, 19]]], [28, [[4, 15]]]],
+        [[20, [[2, 78]]], [18, [[4, 31]]], [18, [[2, 14], [4, 15]]], [26, [[4, 13], [1, 14]]]],
+        [[24, [[2, 97]]], [22, [[2, 38], [2, 39]]], [22, [[4, 18], [2, 19]]], [26, [[4, 14], [2, 15]]]],
+        [[30, [[2, 116]]], [22, [[3, 36], [2, 37]]], [20, [[4, 16], [4, 17]]], [24, [[4, 12], [4, 13]]]],
+        [[18, [[2, 68], [2, 69]]], [26, [[4, 43], [1, 44]]], [24, [[6, 19], [2, 20]]], [28, [[6, 15], [2, 16]]]]];
+    const ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+    const ECL_IDX = {1: 0, 0: 1, 3: 2, 2: 3};          // bit format -> indeks L,M,Q,H
+    // ---------- info format ----------
+    const FORMATS = [];
+    (function () { for (let d = 0; d < 32; d++) { let r = d << 10; for (let i = 14; i >= 10; i--) if (r & (1 << i)) r ^= 0x537 << (i - 10); FORMATS.push([((d << 10) | r) ^ 0x5412, d]); } })();
+    const pop = x => { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; };
+    function formatKandidat(b1, b2) {
+        const out = [];
+        for (const [code, d] of FORMATS) { const j = Math.min(pop(code ^ b1), pop(code ^ b2)); if (j <= 3) out.push([j, d]); }
+        return out.sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    }
+    const MASK = [(i, j) => (i + j) % 2 === 0, (i, j) => i % 2 === 0, (i, j) => j % 3 === 0, (i, j) => (i + j) % 3 === 0,
+        (i, j) => (((i >> 1) + Math.floor(j / 3)) % 2) === 0, (i, j) => ((i * j) % 2 + (i * j) % 3) === 0,
+        (i, j) => (((i * j) % 2 + (i * j) % 3) % 2) === 0, (i, j) => ((((i + j) % 2) + (i * j) % 3) % 2) === 0];
+    function polaFungsi(ver, dim) {
+        const f = new Uint8Array(dim * dim), set = (x, y) => { if (x >= 0 && y >= 0 && x < dim && y < dim) f[y * dim + x] = 1; };
+        for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) set(x, y);
+        for (let y = 0; y < 9; y++) for (let x = dim - 8; x < dim; x++) set(x, y);
+        for (let y = dim - 8; y < dim; y++) for (let x = 0; x < 9; x++) set(x, y);
+        for (let i = 0; i < dim; i++) { set(i, 6); set(6, i); }
+        const A = ALIGN[ver];
+        for (let a = 0; a < A.length; a++) for (let b = 0; b < A.length; b++) {
+            if ((a === 0 && b === 0) || (a === 0 && b === A.length - 1) || (a === A.length - 1 && b === 0)) continue;
+            for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(A[a] + dx, A[b] + dy);
+        }
+        return f;
+    }
+    function dataTeks(bytes, ver) {
+        let pos = 0; const total = bytes.length * 8;
+        const baca = n => { let v = 0; for (let i = 0; i < n; i++) { if (pos >= total) throw 0; v = (v << 1) | ((bytes[pos >> 3] >> (7 - (pos & 7))) & 1); pos++; } return v; };
+        const big = ver >= 10, ALN = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
+        let teks = '';
+        try {
+            while (pos + 4 <= total) {
+                const mode = baca(4);
+                if (mode === 0) break;
+                if (mode === 1) { let n = baca(big ? 12 : 10); while (n >= 3) { teks += String(baca(10)).padStart(3, '0'); n -= 3; } if (n === 2) teks += String(baca(7)).padStart(2, '0'); else if (n === 1) teks += String(baca(4)); }
+                else if (mode === 2) { let n = baca(big ? 11 : 9); while (n >= 2) { const v = baca(11); teks += ALN[Math.floor(v / 45)] + ALN[v % 45]; n -= 2; } if (n === 1) teks += ALN[baca(6)]; }
+                else if (mode === 4) { const n = baca(big ? 16 : 8), a = []; for (let i = 0; i < n; i++) a.push(baca(8)); let s; try { s = new TextDecoder('utf-8', {fatal: true}).decode(new Uint8Array(a)); } catch (e) { s = String.fromCharCode.apply(null, a); } teks += s; }
+                else if (mode === 7) { const b = baca(8); if (b & 0x80) baca((b & 0x40) ? 16 : 8); }
+                else if (mode === 5 || mode === 9) { /* FNC1 */ }
+                else return null;
+            }
+        } catch (e) { if (!teks) return null; }
+        return teks || null;
+    }
+    function dekodeMatriks(M, dim) {
+        const ver = (dim - 17) / 4; if (ver !== Math.floor(ver) || ver < 1 || ver > 10) return null;
+        const g = (x, y) => M[y * dim + x];
+        let b1 = 0, b2 = 0;
+        for (let i = 0; i < 6; i++) b1 = (b1 << 1) | g(i, 8);
+        b1 = (b1 << 1) | g(7, 8); b1 = (b1 << 1) | g(8, 8); b1 = (b1 << 1) | g(8, 7);
+        for (let j = 5; j >= 0; j--) b1 = (b1 << 1) | g(8, j);
+        for (let j = dim - 1; j >= dim - 7; j--) b2 = (b2 << 1) | g(8, j);
+        for (let i = dim - 8; i < dim; i++) b2 = (b2 << 1) | g(i, 8);
+        const fn = polaFungsi(ver, dim);
+        for (const d of formatKandidat(b1, b2)) {
+            const ecl = ECL_IDX[d >> 3], mask = d & 7;
+            const [ecPer, grp] = EC[ver][ecl];
+            const raw = []; let cur = 0, nb = 0, up = true;
+            for (let j = dim - 1; j > 0; j -= 2) {
+                if (j === 6) j--;
+                for (let c = 0; c < dim; c++) {
+                    const y = up ? dim - 1 - c : c;
+                    for (let k = 0; k < 2; k++) {
+                        const x = j - k; if (fn[y * dim + x]) continue;
+                        let bit = g(x, y); if (MASK[mask](y, x)) bit ^= 1;
+                        cur = (cur << 1) | bit; if (++nb === 8) { raw.push(cur); cur = 0; nb = 0; }
+                    }
+                }
+                up = !up;
+            }
+            const blok = []; for (const [n, dl] of grp) for (let i = 0; i < n; i++) blok.push({dl, d: [], e: []});
+            const jum = blok.reduce((s, b) => s + b.dl + ecPer, 0); if (raw.length < jum) continue;
+            let p = 0; const maks = Math.max(...blok.map(b => b.dl));
+            for (let i = 0; i < maks; i++) for (const b of blok) if (i < b.dl) b.d.push(raw[p++]);
+            for (let i = 0; i < ecPer; i++) for (const b of blok) b.e.push(raw[p++]);
+            let ok = true; const data = [];
+            for (const b of blok) { const m = b.d.concat(b.e); if (!rsPulih(m, ecPer)) { ok = false; break; } for (let i = 0; i < b.dl; i++) data.push(m[i]); }
+            if (!ok) continue;
+            const t = dataTeks(data, ver); if (t) return t;
+        }
+        return null;
+    }
+    // ---------- citra ----------
+    function abuKelabu(d, w, h) { const g = new Uint8Array(w * h); for (let i = 0, p = 0; i < g.length; i++, p += 4) g[i] = (d[p] * 77 + d[p + 1] * 151 + d[p + 2] * 28) >> 8; return g; }
+    function skala(g, w, h, f) {              // f < 1: rata-rata kotak; f > 1: bilinear
+        const nw = Math.max(8, Math.round(w * f)), nh = Math.max(8, Math.round(h * f)), o = new Uint8Array(nw * nh);
+        if (f < 1) {
+            for (let y = 0; y < nh; y++) { const y0 = Math.floor(y / f), y1 = Math.min(h, Math.max(y0 + 1, Math.floor((y + 1) / f)));
+                for (let x = 0; x < nw; x++) { const x0 = Math.floor(x / f), x1 = Math.min(w, Math.max(x0 + 1, Math.floor((x + 1) / f))); let s = 0, c = 0;
+                    for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { s += g[yy * w + xx]; c++; } o[y * nw + x] = s / c; } }
+        } else {
+            for (let y = 0; y < nh; y++) { const fy = Math.min(h - 1, y / f), y0 = Math.floor(fy), y1 = Math.min(h - 1, y0 + 1), ty = fy - y0;
+                for (let x = 0; x < nw; x++) { const fx = Math.min(w - 1, x / f), x0 = Math.floor(fx), x1 = Math.min(w - 1, x0 + 1), tx = fx - x0;
+                    o[y * nw + x] = (g[y0 * w + x0] * (1 - tx) + g[y0 * w + x1] * tx) * (1 - ty) + (g[y1 * w + x0] * (1 - tx) + g[y1 * w + x1] * tx) * ty; } }
+        }
+        return [o, nw, nh];
+    }
+    function binerLokal(g, w, h, rad, k) {    // 1 = hitam
+        const W = w + 1, I = new Int32Array(W * (h + 1));
+        for (let y = 0; y < h; y++) { let r = 0; for (let x = 0; x < w; x++) { r += g[y * w + x]; I[(y + 1) * W + x + 1] = I[y * W + x + 1] + r; } }
+        const b = new Uint8Array(w * h);
+        for (let y = 0; y < h; y++) { const y0 = Math.max(0, y - rad), y1 = Math.min(h, y + rad + 1);
+            for (let x = 0; x < w; x++) { const x0 = Math.max(0, x - rad), x1 = Math.min(w, x + rad + 1);
+                const n = (y1 - y0) * (x1 - x0), s = I[y1 * W + x1] - I[y0 * W + x1] - I[y1 * W + x0] + I[y0 * W + x0];
+                b[y * w + x] = g[y * w + x] * n < s * k ? 1 : 0; } }
+        return b;
+    }
+    function binerOtsu(g, w, h) {
+        const hist = new Float64Array(256); for (let i = 0; i < g.length; i++) hist[g[i]]++;
+        const tot = g.length; let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
+        let sB = 0, wB = 0, best = 0, th = 128;
+        for (let t = 0; t < 256; t++) { wB += hist[t]; if (!wB) continue; const wF = tot - wB; if (!wF) break; sB += t * hist[t]; const mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF); if (v > best) { best = v; th = t; } }
+        const b = new Uint8Array(w * h); for (let i = 0; i < b.length; i++) b[i] = g[i] <= th ? 1 : 0; return b;
+    }
+    // ---------- pola pencari ----------
+    function cekPola(r, tot) {                // r: 5 panjang run -> true bila rasio ~1:1:3:1:1
+        const u = tot / 7, v = u * 0.62;
+        return Math.abs(r[0] - u) < v && Math.abs(r[1] - u) < v && Math.abs(r[2] - 3 * u) < 3 * v && Math.abs(r[3] - u) < v && Math.abs(r[4] - u) < v;
+    }
+    function silang(b, w, h, cx, cy, dx, dy, ref) {   // periksa sepanjang sumbu; -> [pusat relatif, total] | null
+        const get = t => { const x = cx + dx * t, y = cy + dy * t; return (x < 0 || y < 0 || x >= w || y >= h) ? -1 : b[y * w + x]; };
+        if (get(0) !== 1) return null;
+        const r = [0, 0, 0, 0, 0]; let t = 0;
+        while (get(t) === 1) { r[2]++; t--; }
+        if (get(t) === -1) return null;
+        const lo = t + 1;
+        while (get(t) === 0) { r[1]++; t--; } if (get(t) === -1) return null;
+        while (get(t) === 1) { r[0]++; t--; }
+        t = 1; while (get(t) === 1) { r[2]++; t++; }
+        const hi = t - 1;
+        if (get(t) === -1) return null;
+        while (get(t) === 0) { r[3]++; t++; } if (get(t) === -1) return null;
+        while (get(t) === 1) { r[4]++; t++; }
+        const tot = r[0] + r[1] + r[2] + r[3] + r[4];
+        if (Math.abs(tot - ref) > ref * 0.55 || !cekPola(r, tot)) return null;
+        return [(lo + hi) / 2, tot];
+    }
+    function cariPencari(b, w, h) {
+        const C = [];
+        for (let y = 0; y < h; y++) {
+            const run = [], st = []; let x = 0;
+            while (x < w) { const c = b[y * w + x]; let x2 = x; while (x2 < w && b[y * w + x2] === c) x2++; run.push([c, x2 - x]); st.push(x); x = x2; }
+            for (let i = 4; i < run.length; i++) {
+                if (run[i - 4][0] !== 1) continue;
+                const r = [run[i - 4][1], run[i - 3][1], run[i - 2][1], run[i - 1][1], run[i][1]], tot = r[0] + r[1] + r[2] + r[3] + r[4];
+                if (tot < 7 || !cekPola(r, tot)) continue;
+                let cx = st[i - 2] + r[2] / 2, cy = y;
+                const v = silang(b, w, h, Math.floor(cx), cy, 0, 1, tot); if (!v) continue;
+                cy = y + v[0];
+                const hz = silang(b, w, h, Math.floor(cx), Math.floor(cy), 1, 0, tot); if (!hz) continue;
+                cx = Math.floor(cx) + hz[0];
+                const ms = (tot + v[1] + hz[1]) / 21;
+                let dekat = null; for (const c of C) if (Math.abs(c.x - cx) < Math.max(2, ms * 3) && Math.abs(c.y - cy) < Math.max(2, ms * 3) && Math.abs(c.m - ms) < ms * 0.5 + 1) { dekat = c; break; }
+                if (dekat) { dekat.x = (dekat.x * dekat.n + cx) / (dekat.n + 1); dekat.y = (dekat.y * dekat.n + cy) / (dekat.n + 1); dekat.m = (dekat.m * dekat.n + ms) / (dekat.n + 1); dekat.n++; }
+                else C.push({x: cx, y: cy, m: ms, n: 1});
+            }
+        }
+        return C;
+    }
+    // ---------- homografi ----------
+    function homografi(P, Q) {                 // P: [[u,v]x4] -> Q: [[x,y]x4]
+        const A = [], B = [];
+        for (let i = 0; i < 4; i++) { const [u, v] = P[i], [x, y] = Q[i];
+            A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]); B.push(x); A.push([0, 0, 0, u, v, 1, -u * y, -v * y]); B.push(y); }
+        for (let c = 0; c < 8; c++) {
+            let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+            if (Math.abs(A[p][c]) < 1e-12) return null;
+            [A[c], A[p]] = [A[p], A[c]]; [B[c], B[p]] = [B[p], B[c]];
+            for (let r = 0; r < 8; r++) if (r !== c) { const f = A[r][c] / A[c][c]; if (f) { for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k]; B[r] -= f * B[c]; } }
+        }
+        const H = []; for (let i = 0; i < 8; i++) H.push(B[i] / A[i][i]);
+        return (u, v) => { const d = H[6] * u + H[7] * v + 1; return [(H[0] * u + H[1] * v + H[2]) / d, (H[3] * u + H[4] * v + H[5]) / d]; };
+    }
+    function cariAlinyemen(b, w, h, prd, ux, uy, m) {
+        const rad = Math.max(3, Math.ceil(m * 3.5)); let best = -1, bx = 0, by = 0;
+        const px = (x, y) => { x = Math.round(x); y = Math.round(y); return x < 0 || y < 0 || x >= w || y >= h ? 0 : b[y * w + x]; };
+        for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) {
+            const cx = prd[0] + dx, cy = prd[1] + dy; let s = 0;
+            for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) {
+                const want = Math.max(Math.abs(i), Math.abs(j)) === 1 ? 0 : 1;
+                if (px(cx + i * ux[0] + j * uy[0], cy + i * ux[1] + j * uy[1]) === want) s++;
+            }
+            const sk = s - Math.hypot(dx, dy) / (rad * 20);      // pemecah seri: pilih yang paling dekat prediksi
+            if (sk > best) { best = sk; bx = cx; by = cy; }
+        }
+        return best >= 21 ? [bx, by] : null;
+    }
+    function cobaTiga(b, g, w, h, TL, TR, BL, dimTebak) {
+        const m = (TL.m + TR.m + BL.m) / 3;
+        for (const dim of [dimTebak, dimTebak - 4, dimTebak + 4]) {
+            const ver = (dim - 17) / 4; if (ver < 1 || ver > 10) continue;
+            const s = dim - 7;
+            const ux = [(TR.x - TL.x) / s, (TR.y - TL.y) / s], uy = [(BL.x - TL.x) / s, (BL.y - TL.y) / s];
+            let P4 = [dim - 3.5, dim - 3.5], Q4 = [TR.x + BL.x - TL.x, TR.y + BL.y - TL.y];
+            if (ver >= 2) {
+                const ac = dim - 6.5, prd = [TL.x + (ac - 3.5) * ux[0] + (ac - 3.5) * uy[0], TL.y + (ac - 3.5) * ux[1] + (ac - 3.5) * uy[1]];
+                const f = cariAlinyemen(b, w, h, prd, ux, uy, m); if (f) { P4 = [ac, ac]; Q4 = f; }
+            }
+            const T = homografi([[3.5, 3.5], [dim - 3.5, 3.5], [3.5, dim - 3.5], P4], [[TL.x, TL.y], [TR.x, TR.y], [BL.x, BL.y], Q4]);
+            if (!T) continue;
+            const smp = (x, y) => { x = Math.round(x); y = Math.round(y); return x < 0 || y < 0 || x >= w || y >= h ? -1 : y * w + x; };
+            const M1 = new Uint8Array(dim * dim), M2 = new Uint8Array(dim * dim), nilai = new Float32Array(dim * dim);
+            const off = [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]];
+            for (let r = 0; r < dim; r++) for (let c = 0; c < dim; c++) {
+                let v = 0, gs = 0, n = 0;
+                for (const [a, e] of off) { const [x, y] = T(c + 0.5 + a, r + 0.5 + e), i = smp(x, y); if (i >= 0) { v += b[i]; gs += g[i]; n++; } }
+                M1[r * dim + c] = n && v * 2 > n ? 1 : 0; nilai[r * dim + c] = n ? gs / n : 255;
+            }
+            let t = dekodeMatriks(M1, dim); if (t) return t;
+            const srt = Array.from(nilai).sort((p, q) => p - q), th = (srt[Math.floor(srt.length * 0.05)] + srt[Math.floor(srt.length * 0.95)]) / 2;
+            for (let i = 0; i < M2.length; i++) M2[i] = nilai[i] < th ? 1 : 0;
+            t = dekodeMatriks(M2, dim); if (t) return t;
+        }
+        return null;
+    }
+    function dariBiner(b, g, w, h) {
+        let C = cariPencari(b, w, h).filter(c => c.n >= 2); if (C.length < 3) C = cariPencari(b, w, h);
+        if (C.length < 3) return null;
+        C.sort((p, q) => q.n - p.n); C = C.slice(0, 10);
+        const calon = [];
+        for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) for (let k = j + 1; k < C.length; k++) {
+            const T = [C[i], C[j], C[k]];
+            for (let a = 0; a < 3; a++) {
+                const o = T[a], p = T[(a + 1) % 3], q = T[(a + 2) % 3];
+                const v1 = [p.x - o.x, p.y - o.y], v2 = [q.x - o.x, q.y - o.y], d1 = Math.hypot(v1[0], v1[1]), d2 = Math.hypot(v2[0], v2[1]);
+                if (d1 < 10 || d2 < 10) continue;
+                const cos = Math.abs((v1[0] * v2[0] + v1[1] * v2[1]) / (d1 * d2)), rs = Math.abs(d1 - d2) / Math.max(d1, d2);
+                const mm = (o.m + p.m + q.m) / 3, mk = Math.max(o.m, p.m, q.m) / Math.min(o.m, p.m, q.m);
+                if (cos > 0.4 || rs > 0.4 || mk > 1.8) continue;
+                const kor = Math.max(Math.abs(v1[0]), Math.abs(v1[1])) / d1;     // garis pindai mendatar memotong pola miring lebih panjang
+                const dim = Math.round(((d1 + d2) / 2 / (mm * kor) + 7 - 1) / 4) * 4 + 1;
+                if (dim < 21 || dim > 57) continue;
+                let TR = p, BL = q; if (v1[0] * v2[1] - v1[1] * v2[0] < 0) { TR = q; BL = p; }
+                calon.push({skor: cos + rs + (mk - 1) * 0.3, TL: o, TR, BL, dim});
+            }
+        }
+        calon.sort((p, q) => p.skor - q.skor);
+        for (const c of calon.slice(0, 6)) { const t = cobaTiga(b, g, w, h, c.TL, c.TR, c.BL, c.dim); if (t) return t; }
+        return null;
+    }
+    function baca(img, opsi) {
+        const cepat = !!(opsi && opsi.cepat);
+        const w0 = img.width, h0 = img.height; if (!w0 || !h0) return null;
+        const g0 = abuKelabu(img.data, w0, h0), maks = Math.max(w0, h0), skl = [];
+        const s0 = Math.min(1, 1500 / maks); skl.push(s0);
+        if (maks * s0 > 700) skl.push(s0 / 2);
+        if (maks * s0 > 1400) skl.push(s0 / 4);
+        if (maks <= 1100) skl.push(2);          // QR kecil di bingkai: perbesar sebagai cadangan terakhir
+        if (maks <= 700) skl.push(3);
+        const lihat = new Set();
+        for (const f of cepat ? skl.slice(0, 2) : skl) {
+            if (lihat.has(f)) continue; lihat.add(f);
+            const [g, w, h] = f === 1 ? [g0, w0, h0] : skala(g0, w0, h0, f);
+            const rad = Math.max(6, Math.round(Math.min(w, h) / 14));
+            for (const inv of cepat ? [false] : [false, true]) {
+                const gg = inv ? g.map(v => 255 - v) : g;
+                for (const mk of cepat ? [0, 1] : [0, 1, 2]) {
+                    const b = mk === 0 ? binerLokal(gg, w, h, rad, 0.92) : mk === 1 ? binerOtsu(gg, w, h) : binerLokal(gg, w, h, rad * 2, 0.97);
+                    const t = dariBiner(b, gg, w, h); if (t) return t;
+                }
+            }
+        }
+        return null;
+    }
+    // ---------- gambar & kamera ----------
+    function galat(kode, pes) { const e = new Error(pes || kode); e.kode = kode; return e; }
+    const PESAN = {
+        BESAR: 'Berkas terlalu besar (maksimal 25 MB). Pakai tangkapan layar atau foto yang lebih kecil.',
+        BUKAN_KARTU: 'QR terbaca, tetapi bukan QR kartu Karta Posyandu. Pastikan yang dipindai kartu Karta.',
+        BUKAN_GAMBAR: 'Berkas bukan gambar. Pilih berkas PNG, JPG, atau WEBP.',
+        GAMBAR: 'Gambar tidak bisa dibuka. Coba simpan ulang gambar lalu unggah lagi.',
+        TIDAK_ADA_QR: 'Kode QR tidak ditemukan di gambar. Pastikan seluruh QR tampak jelas, tidak terpotong, dan tidak terlalu kecil.',
+        IZIN: 'Izin kamera ditolak. Izinkan kamera di pengaturan browser, atau pakai Unggah Foto / Kode Manual.',
+        TIDAK_ADA_KAMERA: 'Kamera tidak ditemukan di perangkat ini. Pakai Unggah Foto atau Kode Manual.',
+        KAMERA: 'Kamera tidak bisa dipakai (mungkin sedang dipakai aplikasi lain). Tutup aplikasi itu lalu coba lagi.'
+    };
+    const pesan = e => e && PESAN[e.kode] || 'Terjadi kendala saat membaca gambar. Coba lagi atau pakai Kode Manual.';
+    async function ambilPiksel(file, maks) {
+        let bmp = null;
+        if (typeof createImageBitmap === 'function') { try { bmp = await createImageBitmap(file); } catch (e) { bmp = null; } }
+        let w, h, sumber;
+        if (bmp) { w = bmp.width; h = bmp.height; sumber = bmp; }
+        else {
+            const url = URL.createObjectURL(file);
+            try { const im = new Image(); im.src = url; await im.decode(); w = im.naturalWidth; h = im.naturalHeight; sumber = im; }
+            catch (e) { URL.revokeObjectURL(url); throw galat('GAMBAR'); }
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+        }
+        if (!w || !h) throw galat('GAMBAR');
+        const s = Math.min(1, maks / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
+        const x = c.getContext('2d', {willReadFrequently: true}); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(sumber, 0, 0, c.width, c.height);
+        const d = x.getImageData(0, 0, c.width, c.height);
+        return {bmp, data: d.data, width: d.width, height: d.height};
+    }
+    async function dariGambar(file) {
+        if (!file) throw galat('GAMBAR');
+        if (file.size > 25 * 1048576) throw galat('BESAR');
+        if (file.type && !/^image\//.test(file.type)) throw galat('BUKAN_GAMBAR');
+        if (!file.type && !/\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name || '')) throw galat('BUKAN_GAMBAR');
+        const p = await ambilPiksel(file, 2400);
+        let t = null;
+        try { t = baca(p); } catch (e) { t = null; }
+        if (!t && p.bmp && 'BarcodeDetector' in window) { try { const r = await new BarcodeDetector({formats: ['qr_code']}).detect(p.bmp); if (r && r[0] && r[0].rawValue) t = r[0].rawValue; } catch (e) {} }
+        if (p.bmp && p.bmp.close) try { p.bmp.close(); } catch (e) {}
+        if (!t) throw galat('TIDAK_ADA_QR');
+        return t;
+    }
+    async function mulaiKamera(video, cb, o) {
+        o = o || {};
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw galat('TIDAK_ADA_KAMERA');
+        let stream;
+        try { stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 720}}, audio: false}); }
+        catch (e) { throw galat(/NotAllowed|Permission|Security/i.test(e && e.name) ? 'IZIN' : /NotFound|Overconstrained|DevicesNotFound/i.test(e && e.name) ? 'TIDAK_ADA_KAMERA' : 'KAMERA'); }
+        video.srcObject = stream; video.setAttribute('playsinline', ''); video.muted = true;
+        try { await video.play(); } catch (e) {}
+        let jalan = true, det = null, sibuk = false;
+        if ('BarcodeDetector' in window) { try { det = new BarcodeDetector({formats: ['qr_code']}); } catch (e) { det = null; } }
+        const cv = document.createElement('canvas'), cx = cv.getContext('2d', {willReadFrequently: true});
+        const tick = async () => {
+            if (!jalan) return;
+            if (!sibuk && video.readyState >= 2 && video.videoWidth) {
+                sibuk = true; let t = null;
+                try {
+                    if (det) { const r = await det.detect(video); if (r && r[0] && r[0].rawValue) t = r[0].rawValue; }
+                    if (!t) {
+                        const s = Math.min(1, 800 / Math.max(video.videoWidth, video.videoHeight)); cv.width = Math.round(video.videoWidth * s); cv.height = Math.round(video.videoHeight * s);
+                        cx.drawImage(video, 0, 0, cv.width, cv.height); t = baca(cx.getImageData(0, 0, cv.width, cv.height), {cepat: true});
+                    }
+                } catch (e) {}
+                sibuk = false;
+                if (t && jalan) { let r; try { r = cb(t); } catch (e) { r = undefined; } if (r !== false) { jalan = false; return; } }   // cb mengembalikan false = QR salah, terus memindai
+            }
+            if (jalan) setTimeout(tick, o.jeda || 140);
+        };
+        setTimeout(tick, 300);
+        return {berhenti() { jalan = false; try { stream.getTracks().forEach(t => t.stop()); } catch (e) {} try { video.srcObject = null; } catch (e) {} }};
+    }
+    // ambil kode kartu (mis. GO0302-0001, KRT-001) dari isi QR; bila QR berisi alamat/teks panjang, kode dicari di dalamnya
+    function kode(teks) {
+        const t = String(teks == null ? '' : teks).trim().toUpperCase().replace(/\s+/g, '');
+        if (/^[A-Z0-9]{2,}(?:-[A-Z0-9]+)+$/.test(t) && t.length <= 24) return t;
+        const m = String(teks == null ? '' : teks).toUpperCase().match(/[A-Z]{2,4}\d{2,}(?:-[A-Z0-9]+)+|[A-Z]{2,4}-[A-Z0-9]+/);
+        return m && m[0].length <= 24 ? m[0] : '';
+    }
+    async function kodeDariGambar(file) { const k = kode(await dariGambar(file)); if (!k) throw galat('BUKAN_KARTU'); return k; }
+    return {baca, kode, kodeDariGambar, dariGambar, mulaiKamera, pesan, _rs: rsPulih, _dek: dekodeMatriks};
+})();
+/* GP-QR:END */
 </script>
 </body>
     </html>
