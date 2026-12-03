@@ -934,6 +934,10 @@ html body main.max-w-7xl{padding-left:var(--gp-gutter-w)!important;padding-right
                     </div>
                 
                     <div class="bg-base-cream p-3.5 sm:p-4 rounded-2xl border border-olive-green/15 space-y-3">
+                        <div id="s1-kh-mode" class="hidden" style="display:none;gap:.5rem;flex-wrap:wrap" role="group" aria-label="Sumber data grafik">
+                            <button type="button" data-m="desa" onclick="s1KhMode('desa')" style="padding:.45rem .9rem;border-radius:999px;font-weight:800;font-size:.75rem;border:1px solid #7C9246;cursor:pointer"><i class="fa-solid fa-people-group mr-1"></i>Data Desa</button>
+                            <button type="button" data-m="kel" onclick="s1KhMode('kel')" style="padding:.45rem .9rem;border-radius:999px;font-weight:800;font-size:.75rem;border:1px solid #7C9246;cursor:pointer"><i class="fa-solid fa-house-user mr-1"></i>Keluarga Saya</button>
+                        </div>
                         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                             <label class="v8-f"><span><i class="fa-regular fa-calendar mr-1"></i>Dari Tanggal</span>
                                 <input type="date" id="filter-dari" value="2026-05-01" min="2026-05-01" max="2026-10-31" onchange="applyKhFilter('dari')"></label>
@@ -2942,6 +2946,7 @@ html body main.max-w-7xl{padding-left:var(--gp-gutter-w)!important;padding-right
             const KH_WARNA = ['#1E4620','#7C9246','#2F7D6B','#C0713A','#8A5A9E','#3B6EA5'];
             const KH_POS_BAWAAN = ['POSYANDU MAWAR','POSYANDU MINERAL 01','POSYANDU MINERAL 02','POSYANDU VITAMIN','POSYANDU PROTEIN','POSYANDU SEJAHTERA'];
             function khDaftarPosyandu() {
+                if (window.__s1PUB && window.__s1PUB.pos && window.__s1PUB.pos.length) return window.__s1PUB.pos;
                 try {
                     const d = window.GPData && GPData.get('posyandu');
                     const n = (Array.isArray(d) ? d : []).map(x => typeof x === 'string' ? x : (x && (x.nama || x.name))).filter(Boolean);
@@ -5101,6 +5106,30 @@ window.GPData = window.GPData || (function () {
     // dokumen kunci: posyandu, warga, kunjungan, foto, konten, setting, akun, usulan, konfirmasi, log
     return {v: 2, get, set, watch, log, sync: SY};
 })();
+/* Foto (B5): kontrak GPFoto.uploadFoto(rekam, blob) dari web Kader. Foto dikompres ulang (muat satu permintaan Apps Script, ±500 KB),
+   dikirim base64 ke aksi 'foto.unggah' (Drive, privat) dan mengembalikan {fileId, nama, folder}. */
+window.GPFoto = window.GPFoto || {};
+window.GPFoto.siap = function () { try { return !!(GPData.sync && GPData.sync.siap()); } catch (e) { return false; } };
+window.GPFoto.uploadFoto = async function (rekam, blob) {
+    if (!window.GPFoto.siap()) throw new Error('Belum tersambung ke server.');
+    const MAKS = 500000, TIPE = {'image/jpeg': 1, 'image/png': 1, 'image/webp': 1};
+    let b = blob;
+    if (!(b && b.size <= MAKS && TIPE[b.type])) {
+        const bm = await createImageBitmap(blob); let sisi = 1600, q = 0.8; b = null;
+        for (let i = 0; i < 7 && !b; i++) {
+            const sc = Math.min(1, sisi / Math.max(bm.width, bm.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bm.width * sc)); c.height = Math.max(1, Math.round(bm.height * sc));
+            c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+            const x = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); c.width = c.height = 0;
+            if (x && x.size <= MAKS) b = x; else { sisi = Math.round(sisi * 0.8); q = Math.max(0.5, q - 0.06); }
+        }
+        try { bm.close && bm.close(); } catch (e) {}
+        if (!b) throw new Error('Foto terlalu besar untuk dikirim.');
+    }
+    const data = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1] || ''); fr.onerror = () => no(new Error('Gagal membaca foto.')); fr.readAsDataURL(b); });
+    const r = await GPData.sync.panggil('foto.unggah', {id: rekam.id, tgl: rekam.tgl, posyandu: rekam.posyandu, tipe: b.type, data});
+    if (!r || !r.ok) throw new Error((r && r.pesan) || 'Gagal mengunggah foto.');
+    return r;
+};
 /* GP-SYNC:END */
 /* GP-SERVER:BEGIN */
 window.GPServer = window.GPServer || (function () {
@@ -5370,6 +5399,35 @@ try { GPServer.init({"tulis": ["usulan"], "baca": ["warga", "kunjungan", "usulan
     const $ = id => document.getElementById(id);
     const esc = s => String(s == null ? '' : s).replace(/[&<>"'`]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c]));
     const arr = k => { const d = GPData.get(k, []); return Array.isArray(d) ? d : []; };
+    /* ---------- B4: grafik kehadiran = data umum seluruh posyandu. Di mode server Sasaran hanya menerima data keluarganya sendiri,
+       jadi grafik memakai ringkasan angka publik dari server (aksi 'publik', tanpa login, tanpa nama/KK/ID). ---------- */
+    let PUB = null;
+    const PUB_KEY = 'gp:publik:v1';
+    const urlSrv = () => { try { return (window.GPServer && GPServer.aktif()) ? GPServer.url() : ''; } catch (e) { return ''; } };
+    const pubSah = o => !!(o && o.ok === true && Array.isArray(o.bln) && o.bln.length === 12 && Array.isArray(o.ada) && o.hadir && o.rk && o.konten && o.grafik);
+    function pubMuat() { try { const o = JSON.parse(localStorage.getItem(PUB_KEY) || 'null'); return pubSah(o) ? o : null; } catch (e) { return null; } }
+    async function pubAmbil() {
+        const u = urlSrv(); if (!u) return false;
+        const ac = typeof AbortController === 'function' ? new AbortController() : null, to = setTimeout(() => { try { ac && ac.abort(); } catch (e) {} }, 25000);
+        try {
+            const r = await fetch(u, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({aksi: 'publik'}), signal: ac ? ac.signal : undefined});
+            const o = await r.json(); if (!pubSah(o)) return false;
+            PUB = o; window.__s1PUB = o; try { localStorage.setItem(PUB_KEY, JSON.stringify(o)); } catch (e) {}
+            return true;
+        } catch (e) { return false; } finally { clearTimeout(to); }
+    }
+    const modeKel = () => { try { return !!isUserLoggedIn && !!currentKKNumber && window.__s1KhMode === 'kel'; } catch (e) { return false; } };
+    window.s1KhMode = m => { window.__s1KhMode = m === 'kel' ? 'kel' : 'desa'; try { segar(); } catch (e) {} };
+    function s1KhTombol() {
+        const box = document.getElementById('s1-kh-mode'); if (!box) return;
+        let masuk = false; try { masuk = !!isUserLoggedIn && !!currentKKNumber; } catch (e) {}
+        if (!masuk) window.__s1KhMode = 'desa';
+        box.style.display = masuk ? 'flex' : 'none'; box.classList.toggle('hidden', !masuk);
+        box.querySelectorAll('button').forEach(b => { const aktif = (window.__s1KhMode || 'desa') === b.getAttribute('data-m'); b.style.background = aktif ? '#1E4620' : '#fff'; b.style.color = aktif ? '#fff' : '#1E4620'; b.setAttribute('aria-pressed', aktif ? 'true' : 'false'); });
+    }
+    let __khSig = '';
+    setInterval(() => { let sig = ''; try { sig = (isUserLoggedIn ? '1' : '0') + '|' + currentKKNumber; } catch (e) {} if (sig !== __khSig) { __khSig = sig; try { segar(); } catch (e) {} } }, 700);   // tombol + grafik mengikuti masuk/keluar
+    const pengaturanGrafik = () => PUB ? PUB.grafik : (GPData.get('setting.grafik', null) || (GPData.get('setting', {}) || {}).grafik || {});   // Admin menyimpan di 'setting.grafik'
     const norm = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
     const clean = (s, n) => String(s || '').replace(/[\u0000-\u001F\u007F-\u009F]/g, ' ').replace(/<[^>]*>?|[<>`]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
     const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -5596,7 +5654,7 @@ try { GPServer.init({"tulis": ["usulan"], "baca": ["warga", "kunjungan", "usulan
     window.s1JawabJadwal = jawabJadwal;
 
     /* ---------- grafik kehadiran dari data kunjungan ---------- */
-    const adaData = () => arr('kunjungan').length > 0;
+    const adaData = () => PUB ? PUB.ada.some(Boolean) : arr('kunjungan').length > 0;
     const lastDay = key => { const [y, m] = key.split('-').map(Number); return key + '-' + p2(new Date(y, m, 0).getDate()); };
     function bulan12() { const n = new Date(), o = []; for (let i = 11; i >= 0; i--) { const d = new Date(n.getFullYear(), n.getMonth() - i, 1); o.push({ key: mKey(d), l: BLN3[d.getMonth()] + ' ' + d.getFullYear() }); } return o; }
     function modeChart(persen) {
@@ -5609,7 +5667,7 @@ try { GPServer.init({"tulis": ["usulan"], "baca": ["warga", "kunjungan", "usulan
     function catatan(teks) {
         let n = $('s1-kh-note');
         if (!n) { const e = $('chart-empty'); if (!e || !e.parentElement) return; n = document.createElement('p'); n.id = 's1-kh-note'; n.className = 'text-center text-[11px] text-earth-brown font-medium'; e.parentElement.insertAdjacentElement('afterend', n); }
-        n.textContent = teks;
+        n.textContent = teks + (PUB && PUB.dibuat ? ' Data diperbarui ' + new Date(PUB.dibuat).toLocaleString('id-ID', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) + '.' : '');
     }
     function basis(S, pid, sas) {
         if (S.dasar === 'target') {
@@ -5618,6 +5676,7 @@ try { GPServer.init({"tulis": ["usulan"], "baca": ["warga", "kunjungan", "usulan
             if (pid !== 'semua') return +t[pid] > 0 ? +t[pid] : null;
             const v = khDaftarPosyandu().map(n => +t[n]).filter(x => x > 0); return v.length ? v.reduce((a, b) => a + b, 0) : null;
         }
+        if (PUB) { const o = (PUB.dasar[pid] || {})[sas]; return o > 0 ? o : null; }
         const now = new Date(); let n = 0;
         arr('warga').forEach(w => { if (!w || w.arsip || (pid !== 'semua' && w.posyandu !== pid)) return; (w.anggota || []).forEach(m => { if (m && !m.arsip && (sas === 'semua' || grupKat(katAnggota(m, now)) === sas)) n++; }); });
         return n > 0 ? n : null;
@@ -5632,17 +5691,31 @@ try { GPServer.init({"tulis": ["usulan"], "baca": ["warga", "kunjungan", "usulan
         if (dari > sampai) { if (src === 'dari') sampai = dari; else dari = sampai; }
         $('filter-dari').value = dari; $('filter-sampai').value = sampai;
         const sas = $('filter-sasaran').value, pid = $('filter-posyandu').value;
-        const kunj = arr('kunjungan').filter(r => r && r.tgl && r.hadir !== false), ada = new Set(kunj.map(r => String(r.tgl).slice(0, 7))), cnt = {};
-        kunj.forEach(r => { if ((sas !== 'semua' && grupKat(r.kategori) !== sas) || (pid !== 'semua' && r.posyandu !== pid)) return; const mk = String(r.tgl).slice(0, 7); (cnt[mk] = cnt[mk] || new Set()).add(r.kk + '|' + (r.aid || r.anggotaId || r.nama)); });
-        const S = (GPData.get('setting', {}) || {}).grafik || {}; let persen = !!S.persen, dasar = null;
+        let nBulan;      // jumlah orang hadir pada satu bulan (null = bulan tanpa data)
+        const kel = modeKel();
+        if (kel) {   // setelah masuk: hanya kehadiran anggota keluarga ini (data keluarga sendiri); bulan tanpa data desa tetap kosong
+            const kk = String(currentKKNumber || '').toUpperCase(), adaDesa = new Set(), cntK = {};
+            if (PUB) PUB.bln.forEach((k, i) => { if (PUB.ada[i]) adaDesa.add(k); });
+            arr('kunjungan').forEach(r => { if (!r || !r.tgl || r.hadir === false) return; const mk = String(r.tgl).slice(0, 7); adaDesa.add(mk);
+                if (String(r.kk || '').toUpperCase() !== kk || (sas !== 'semua' && grupKat(r.kategori) !== sas) || (pid !== 'semua' && r.posyandu !== pid)) return;
+                (cntK[mk] = cntK[mk] || new Set()).add(r.aid || r.anggotaId || r.nama); });
+            nBulan = key => adaDesa.has(key) ? (cntK[key] || new Set()).size : null;
+        } else if (PUB) {
+            nBulan = key => { const i = PUB.bln.indexOf(key); if (i < 0 || !PUB.ada[i]) return null; const a = (PUB.hadir[pid] || {})[sas]; return a && a[i] > 0 ? a[i] : 0; };
+        } else {
+            const kunj = arr('kunjungan').filter(r => r && r.tgl && r.hadir !== false), ada = new Set(kunj.map(r => String(r.tgl).slice(0, 7))), cnt = {};
+            kunj.forEach(r => { if ((sas !== 'semua' && grupKat(r.kategori) !== sas) || (pid !== 'semua' && r.posyandu !== pid)) return; const mk = String(r.tgl).slice(0, 7); (cnt[mk] = cnt[mk] || new Set()).add(r.kk + '|' + (r.aid || r.anggotaId || r.nama)); });
+            nBulan = key => ada.has(key) ? (cnt[key] || new Set()).size : null;
+        }
+        const S = kel ? {} : pengaturanGrafik(); let persen = !!S.persen, dasar = null;
         if (persen) { dasar = basis(S, pid, sas); if (dasar === null) persen = false; }
-        const rows = ms.filter(m => lastDay(m.key) >= dari && m.key + '-01' <= sampai).map(m => ({ l: m.l + (m.key === curKey ? '*' : ''), v: ada.has(m.key) ? (persen ? Math.round((cnt[m.key] || new Set()).size / dasar * 100) : (cnt[m.key] || new Set()).size) : null }));
+        const rows = ms.filter(m => lastDay(m.key) >= dari && m.key + '-01' <= sampai).map(m => { const c = nBulan(m.key); return { l: m.l + (m.key === curKey ? '*' : ''), v: c === null ? null : (persen ? Math.round(c / dasar * 100) : c) }; });
         const idx = khDaftarPosyandu().indexOf(pid), warna = idx >= 0 ? KH_WARNA[idx % KH_WARNA.length] : '#1E4620';
         modeChart(persen);
         if (kehadiranChartInstance) {
             const ds = kehadiranChartInstance.data.datasets[0];
             kehadiranChartInstance.data.labels = rows.map(r => r.l); ds.data = rows.map(r => r.v);
-            ds.label = (persen ? 'Kehadiran ' : 'Jumlah hadir ') + (idx >= 0 ? pid : 'Semua Posyandu') + ' — ' + $('filter-sasaran').selectedOptions[0].text + (persen ? ' (%)' : ' (orang)');
+            ds.label = (kel ? 'Keluarga Anda: ' : (persen ? 'Kehadiran ' : 'Jumlah hadir ')) + (idx >= 0 ? pid : 'Semua Posyandu') + ' — ' + $('filter-sasaran').selectedOptions[0].text + (persen ? ' (%)' : ' (orang)');
             ds.borderColor = warna; ds.backgroundColor = khRgba(warna, 0.14); ds.pointBackgroundColor = warna; ds.spanGaps = false;
             kehadiranChartInstance.update();
         }
@@ -5652,14 +5725,21 @@ try { GPServer.init({"tulis": ["usulan"], "baca": ["warga", "kunjungan", "usulan
         $('st-avg').textContent = v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) + u : '-';
         $('st-max').textContent = v.length ? Math.max(...v) + u : '-';
         $('st-last').textContent = v.length ? v[v.length - 1] + u : '-';
-        catatan(persen ? 'Persentase terhadap ' + (S.dasar === 'target' ? 'target manual' : 'jumlah sasaran terdaftar') + '. * = bulan berjalan; bulan tanpa data dikosongkan.'
+        catatan(kel ? 'Jumlah anggota keluarga Anda yang hadir dan diperiksa per bulan (satu orang dihitung sekali per bulan). 0 = tidak ada anggota keluarga Anda yang hadir bulan itu. * = bulan berjalan; bulan tanpa data desa dikosongkan.' : persen ? 'Persentase terhadap ' + (S.dasar === 'target' ? 'target manual' : 'jumlah sasaran terdaftar') + '. * = bulan berjalan; bulan tanpa data dikosongkan.'
             : 'Jumlah orang yang hadir dan diperiksa per bulan, dihitung sekali per orang per bulan (data kunjungan dari Kader). * = bulan berjalan; bulan tanpa data dikosongkan.' + (S.persen ? ' Persentase belum bisa dihitung untuk pilihan filter ini.' : ''));
     };
     window.resetKhFilter = function () {
         const ms = bulan12(); $('filter-dari').value = ms[0].key + '-01'; $('filter-sampai').value = lastDay(ms[11].key);
         $('filter-posyandu').value = 'semua'; $('filter-sasaran').value = 'semua'; applyKhFilter();
     };
-    const segar = () => { try { khIsiPosyandu(); applyKhFilter(); } catch (e) { console.error(e); } };
+    const segar = () => { try { s1KhTombol(); khIsiPosyandu(); applyKhFilter(); } catch (e) { console.error(e); } };
+    if (urlSrv()) {
+        PUB = pubMuat(); if (PUB) window.__s1PUB = PUB;
+        const muat = () => pubAmbil().then(ok => { if (ok) segar(); });
+        segar(); muat();
+        setInterval(() => { if (!document.hidden) muat(); }, 10 * 60000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && (!PUB || Date.now() - Date.parse(PUB.dibuat) > 5 * 60000)) muat(); });
+    }
     ['kunjungan', 'setting', 'warga', 'posyandu'].forEach(k => GPData.watch(k, segar));
     GPData.watch('usulan', () => { try { renderExtra(); } catch (e) { console.error(e); } });
     GPData.watch('warga', () => { try { if (isUserLoggedIn && !getKeluarga(currentKKNumber)) executeLogout(); } catch (e) { console.error(e); } });
